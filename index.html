@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8fdaff">
+<title>Кототест — тест на реакцию</title>
+<style>
+@font-face{font-family:Nunito;src:url(nunito.ttf);font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#192f4c;background:#a5de6a;font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:linear-gradient(#8edaff,#c7f1ff 57%,#e0f9ff);display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+header{position:absolute;top:max(env(safe-area-inset-top),clamp(16px,4vh,42px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.brand{font-size:clamp(1.35rem,2.1vw,1.9rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
+.brand svg{height:1.26em;transform:rotate(-15deg)}
+button{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:4px solid #045dbd;outline-offset:6px}
+#sound{display:grid;place-items:center;width:49px;height:49px;background:#fff;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;transition:transform .15s}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+.copy{position:absolute;top:15%;text-align:center;max-width:96%}
+h1{font-size:min(7.7svh,8vw,5.25rem);letter-spacing:-.052em;line-height:1.1;margin:0;font-weight:1000}
+p{margin:1.6svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:23em;line-height:1.3;font-weight:750}
+.sky,.meadow{position:absolute;pointer-events:none;z-index:-1}
+.sky{inset:0;width:100%;height:100%}
+.meadow{width:max(100%,1050px);height:54%;bottom:0}
+.flowers{position:absolute;bottom:0;height:40%;width:max(100%,1100px);z-index:-1}
+.cat{position:absolute;bottom:29%;width:min(94vw,60svh,585px);overflow:visible}
+.sleeping{transform-origin:200px 256px;animation:breathe 3s ease-in-out infinite}
+.zzz{animation:drift 3s ease-in-out infinite;transform-origin:320px 60px}
+@keyframes breathe{50%{transform:scale(1.012,.975)}}
+@keyframes drift{50%{transform:translate(4px,-7px)}}
+.awake,.oops,[data-state=go] .asleep,[data-state=result] .asleep,[data-state=early] .asleep{display:none}
+:is([data-state=go],[data-state=result]) .awake,[data-state=early] .oops{display:inline}
+:is([data-state=go],[data-state=result],[data-state=early]) .sleeping{animation:none}
+[data-state=go] .sleeping{transform:translateY(-8px)}
+.controls{position:absolute;top:75%;text-align:center}
+#play{display:flex;align-items:center;justify-content:center;gap:13px;width:clamp(245px,36svh,330px);height:clamp(58px,8.6svh,82px);border:3px solid;border-radius:99px;background:#ffda4b;box-shadow:inset 0 4px 0 #ffed90,0 5px 0 #192f4c;font-size:clamp(1.45rem,3.55svh,2rem);font-weight:1000;letter-spacing:-.025em}
+#play svg{width:.82em;fill:currentColor}
+#play:active{transform:translateY(4px);box-shadow:0 1px 0}
+#sound:active{transform:translateY(2px);box-shadow:0 1px 0}
+@media(hover:hover){#play:hover{background:#ffe366}#sound:hover{transform:scale(1.06)}}
+.record{display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(1rem,2.3svh,1.25rem);margin-top:3svh;font-weight:900}
+:is([data-state=wait],[data-state=go]){cursor:pointer}
+[data-state=wait] #play,[data-state=go] #play{visibility:hidden}
+[data-state=wait] #sound,[data-state=go] #sound{visibility:hidden}
+@media(max-width:640px){
+ .copy{top:17%}h1{font-size:min(10.1vw,6.6svh)}p{max-width:18em;font-size:min(4.85vw,2.75svh)}
+ .cat{width:min(98vw,57svh);bottom:30%}
+ #sound{width:44px;height:44px}.meadow{width:850px}.flowers{width:720px;height:24%}
+ .sky{width:170%;left:-35%}
+ .controls{top:74%}#play{width:min(74vw,300px)}
+}
+@media(max-height:670px){.copy{top:16%}.cat{width:min(91vw,52svh)}p{margin-top:5px;font-size:1rem}#sound{height:40px;width:40px}.record{margin-top:15px}}
+@media(max-height:530px) and (orientation:landscape){
+ main{min-height:320px}.copy,.controls{left:3%;width:46%}.copy{top:26%} h1{font-size:4.7vw}p{max-width:90%}
+ .cat{bottom:9%;left:50%;width:min(49vw,90svh)}.controls{top:62%}#play{margin:auto;height:45px;width:80%;font-size:1.25rem}
+ .record{margin-top:10px}.meadow{height:48%}
+}
+@media(prefers-reduced-motion:reduce){.sleeping,.zzz{animation:none}}
+</style>
+</head>
+<body>
+<main data-state="idle">
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><ellipse cx="6" cy="17" rx="4.3" ry="6" transform="rotate(-22 6 17)"/><ellipse cx="15" cy="9" rx="4.5" ry="6.4"/><ellipse cx="26" cy="9" rx="4.5" ry="6.4"/><ellipse cx="35" cy="17" rx="4.3" ry="6" transform="rotate(22 35 17)"/><path d="M7 30Q7 26 15 19Q20 14 26 19Q34 26 34 31C34 42 23 35 20 35S7 41 7 30"/></svg>Кототест</div>
+<button id="sound" aria-label="Звук" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H7L13 5V21L7 16H3Z" fill="currentColor"/><path class="on" d="M17 9Q21 13 17 17M20 5Q27 13 20 21"/><path class="off" d="M18 10L24 16M24 10L18 16"/></svg></button>
+</header>
+<svg class="sky" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+<defs><path id="cloud" d="M0 67Q0 41 32 41C30 10 71-8 96 14C121-21 183 3 182 47Q222 39 226 70Q228 82 206 82H15Q0 82 0 67Z" fill="white"/></defs>
+<use href="#cloud" transform="translate(-60 163) scale(1.5 1.3)" opacity=".85"/><use href="#cloud" transform="translate(1130 92) scale(.8)" opacity=".64"/>
+<use href="#cloud" transform="translate(1050 300) scale(1.25)" opacity=".92"/><use href="#cloud" transform="translate(290 335) scale(.64)" opacity=".72"/>
+<use href="#cloud" transform="translate(130 430) scale(1.4)" opacity=".6"/><use href="#cloud" transform="translate(1300 395) scale(1.4)" opacity=".68"/>
+</svg>
+<svg class="meadow" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#86d5ac" d="M0 58Q180 -55 450 90T1010 100Q1250 -30 1440 65V480H0Z"/>
+<path fill="#bae77f" d="M0 124Q210 32 475 110T990 117Q1290 21 1440 121V480H0Z"/>
+<path fill="#75c67c" d="M0 78Q45 57 84 100Q113 87 134 121Q188 77 218 123Q257 109 268 151L340 200H0ZM1440 75Q1375 49 1345 110Q1302 87 1268 129Q1241 103 1212 136Q1160 112 1146 162L1440 205Z"/>
+<path fill="#91d96d" d="M0 123Q300 191 720 139T1440 124V480H0Z"/>
+<path fill="#aee574" d="M0 190Q350 107 720 142T1440 165V480H0Z"/>
+<path fill="#a4df6b" d="M0 246Q329 195 570 275T1440 242V480H0Z"/>
+</svg>
+<svg class="flowers" aria-hidden="true" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice">
+<defs>
+<g id="flower" fill="white"><ellipse cy="-11" rx="7" ry="10"/><ellipse cy="-11" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-11" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-11" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-11" rx="7" ry="10" transform="rotate(288)"/><circle r="7" fill="#ffbf35"/></g>
+<path id="grass" d="M0 0q-4-10-11-15q9-2 15 6q0-12 9-16l-2 16q6-7 14-6L15 0Z" fill="#70c565"/>
+</defs>
+<use href="#grass" x="85" y="106"/><use href="#grass" x="370" y="249"/><use href="#grass" x="495" y="129"/><use href="#grass" x="1008" y="164"/><use href="#grass" x="1305" y="305"/><use href="#grass" x="873" y="323"/><use href="#grass" x="1160" y="75"/><use href="#grass" x="267" y="42"/><use href="#grass" x="564" y="325"/>
+<use href="#flower" transform="translate(180 215) scale(1.3) rotate(-12)"/><use href="#flower" transform="translate(234 234) scale(.7)"/><use href="#flower" transform="translate(415 105) scale(.72) rotate(25)"/><use href="#flower" transform="translate(1250 159) scale(.9)"/><use href="#flower" transform="translate(1050 242) scale(1.2) rotate(22)"/><use href="#flower" transform="translate(1100 212) scale(.6)"/><use href="#flower" transform="translate(487 297) scale(.6)"/>
+<path stroke="#d3f28a" stroke-linecap="round" stroke-width="9" d="M185 70h40m66 84h17m71 153h48m-360 5h31m943-221h22m42 200h62m167-183h34M515 201h22M920 244h25M319 82h12"/>
+</svg>
+<div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Коснись экрана, как только кот откроет глаза</p></div>
+<svg class="cat" viewBox="0 0 430 285" aria-hidden="true">
+<ellipse cx="221" cy="256" rx="183" ry="19" fill="#6abe57"/>
+<g stroke="#192f4c" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffac46">
+<path id="tail" d="M259 234Q356 252 357 191C359 164 331 157 339 132C350 99 405 133 401 192Q397 278 264 253Z"/>
+<clipPath id="tailClip"><use href="#tail"/></clipPath>
+<g clip-path="url(#tailClip)">
+<path d="M322 116L370 100L410 163Q370 136 346 164Z" fill="#fff5db" stroke="none"/>
+<path d="M350 177Q374 167 407 177M349 206Q374 203 399 217" fill="none" stroke="#e4752f" stroke-width="10"/>
+</g><use href="#tail" fill="none"/>
+<path d="M143 234C143 139 222 94 293 129Q351 156 340 226Q336 258 289 258H143Z"/>
+<path d="M286 129Q311 143 277 168Q291 145 278 126M310 146Q329 160 299 179Q308 162 304 141" fill="#ed752b" stroke="none"/>
+<g class="sleeping">
+<path id="face" d="M77 128C68 102 66 44 82 37Q93 30 147 73Q182 64 222 73C238 62 277 26 290 37Q305 49 297 128C342 207 286 247 186 247C90 247 28 211 77 128Z"/>
+<clipPath id="mask"><use href="#face"/></clipPath>
+<g clip-path="url(#mask)" stroke="none">
+<path fill="#ffc15b" d="M58 157Q106 39 212 83Q266 95 315 171L332 10H50Z"/>
+<path fill="#e6762f" d="M138 60Q155 130 164 66M174 63Q189 155 201 64M211 61Q220 136 237 60M52 136Q130 153 53 156M52 168Q128 173 53 189M320 135Q243 153 320 157M320 168Q243 173 320 189"/>
+<path fill="#fff4da" d="M48 219C88 187 134 206 161 180Q186 159 210 180C247 207 278 184 327 216L296 268H62Z"/>
+</g>
+<use href="#face" fill="none"/>
+<path fill="#ff9391" stroke-width="3.5" d="M91 110Q82 55 94 59Q109 64 128 84Q107 91 91 110ZM246 84Q269 62 280 59Q287 70 282 109Q266 91 246 84Z"/>
+<ellipse cx="108" cy="186" rx="18" ry="9" fill="#ff886d" stroke="none"/><ellipse cx="264" cy="186" rx="18" ry="9" fill="#ff886d" stroke="none"/>
+<g stroke-width="4"><path d="M84 178L40 169M85 191L37 199M288 178L331 169M288 191L334 199"/></g>
+<g class="asleep" fill="none" stroke-width="7"><path d="M108 153Q125 173 144 153M229 153Q247 173 265 153"/></g>
+<g class="awake" fill="#192f4c">
+<ellipse cx="127" cy="151" rx="27" ry="31"/><ellipse cx="246" cy="151" rx="27" ry="31"/>
+<g fill="white" stroke="none"><circle cx="118" cy="139" r="10"/><circle cx="237" cy="139" r="10"/><circle cx="137" cy="161" r="5"/><circle cx="256" cy="161" r="5"/></g>
+</g>
+<path class="oops" fill="none" stroke-width="7" d="M111 140L142 154L111 164M262 140L231 154L262 164"/>
+<path fill="none" stroke-width="4.3" d="M186 182V188C186 200 166 202 164 192M186 188C186 200 206 202 208 192"/>
+<path fill="#ff8792" stroke-width="4" d="M177 177C176 171 196 171 195 177Q186 192 177 177Z"/>
+</g>
+<g fill="#fff4da">
+<path id="paw" d="M98 253C86 238 101 219 125 218C153 216 163 241 154 253Q147 261 125 260Q104 262 98 253Z"/>
+<path id="toes" stroke-width="3.5" d="M111 257Q108 251 112 246M128 259Q125 253 129 248"/>
+<use href="#paw" x="118"/><use href="#toes" x="118"/>
+</g>
+<g class="asleep"><g class="zzz" fill="none" stroke-width="6">
+<path d="M317 87l14 -4 -10 19 15 -4M335 51l20 -4 -15 26 20 -4M365 13l25 5 -31 24 27 5"/>
+</g></g>
+<path class="awake" stroke-width="8" d="M325 66L340 38M338 86L370 70M48 64L33 39M37 89L9 78"/>
+</g></svg>
+<div class="controls">
+<button id="play"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 4Q2-1 7 2L22 11Q25 13 22 15L7 24Q2 27 2 22Z"/></svg><span>Начать</span></button>
+<div class="record"><svg width="23" height="23" viewBox="0 0 24 24" fill="#ffcf39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5H2Q2 13 8 12M18 5H22Q22 13 16 12M12 16V21M7 22H17"/><path d="M6 3H18V9Q18 16 12 16Q6 16 6 9Z"/></svg><span id="best"></span></div>
+</div>
+</main>
+<script>
+const game = document.querySelector('main'), play = document.querySelector('#play'),
+ sound = document.querySelector('#sound'), bestLabel = document.querySelector('#best');
+let best = 0, audio, timer, startTime;
+try { best = Number(localStorage.getItem('kototest.best')) || 0 } catch {}
+function record() { bestLabel.textContent = 'Рекорд: ' + (best ? best + ' мс' : '—') }
+record();
+function tone(hz, duration = .12) {
+ if (sound.getAttribute('aria-pressed') !== 'true' || !window.AudioContext) return;
+ try {
+  audio ??= new AudioContext();
+  if (audio.state === 'suspended') audio.resume().catch(()=>{});
+  const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
+  osc.frequency.value = hz;
+  osc.frequency.exponentialRampToValueAtTime(hz*1.35, now+duration);
+  gain.gain.setValueAtTime(.085,now);
+  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(); osc.stop(now+duration);
+ } catch {}
+}
+sound.onclick = () => {
+ sound.setAttribute('aria-pressed',String(sound.getAttribute('aria-pressed') !== 'true'));
+ tone(500);
+};
+function show(state,title,desc) {
+ game.dataset.state = state;
+ document.querySelector('h1').textContent = title;
+ document.querySelector('p').textContent = desc;
+ play.disabled = state === 'wait' || state === 'go';
+ play.querySelector('span').textContent = state === 'idle' ? 'Начать' : 'Ещё раз';
+}
+play.onclick = () => {
+ show('wait','Тсс… Кот спит','Жди, пока он откроет глаза');
+ tone(350);
+ timer = setTimeout(() => {
+  show('go','Жми!','Кот проснулся!');
+  startTime = performance.now();
+  tone(820,.18);
+ }, 1600 + Math.random()*3300);
+};
+function react() {
+ const state = game.dataset.state;
+ if (state === 'wait') {
+  clearTimeout(timer);
+  show('early','Рано!','Кот ещё спит. Попробуй снова');
+  tone(140,.22);
+ } else if (state === 'go') {
+  const ms = Math.max(1,Math.round(performance.now()-startTime));
+  const improved = !best || ms < best;
+  if (improved) {
+   best = ms;
+   try { localStorage.setItem('kototest.best', String(ms)) } catch {}
+   record();
+  }
+  show('result',ms+' мс',improved ? 'Новый рекорд!' : 'Кот пойман!');
+  tone(610);
+ }
+}
+game.onpointerdown = e => { if(e.isPrimary && e.button===0) react() };
+document.onkeydown = e => {
+ if (!['Space','Enter'].includes(e.code) || document.activeElement===sound) return;
+ e.preventDefault();
+ if (!e.repeat) play.disabled ? react() : play.click();
+};
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden && play.disabled) {
+  clearTimeout(timer);
+  show('idle','Тест на реакцию','Коснись экрана, как только кот откроет глаза');
+ }
+});
+</script>
+</body></html>
