@@ -10,30 +10,43 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;color:#192f4c;background:#a5de6a;font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:linear-gradient(#8edaff,#c7f1ff 57%,#e0f9ff);display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
-header{position:absolute;top:max(env(safe-area-inset-top),clamp(16px,4vh,42px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
+header{position:absolute;top:max(env(safe-area-inset-top),clamp(12px,3svh,32px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-size:clamp(1.35rem,2.1vw,1.9rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
 .brand svg{height:1.26em;transform:rotate(-15deg)}
 button{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
 button:focus-visible{outline:4px solid #045dbd;outline-offset:6px}
 #sound{display:grid;place-items:center;width:49px;height:49px;background:#fff;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;transition:transform .15s}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
-.copy{position:absolute;top:15%;text-align:center;max-width:96%}
-h1{font-size:min(7.7svh,8vw,5.25rem);letter-spacing:-.052em;line-height:1.1;margin:0;font-weight:1000}
-p{margin:1.6svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:23em;line-height:1.3;font-weight:750}
+.copy{position:absolute;top:11%;text-align:center;max-width:96%}
+h1{font-size:min(7svh,8vw,5.25rem);letter-spacing:-.052em;line-height:1.1;margin:0;font-weight:1000}
+p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-height:1.3;font-weight:750}
 .sky,.meadow{position:absolute;pointer-events:none;z-index:-1}
 .sky{inset:0;width:100%;height:100%}
 .meadow{width:max(100%,1050px);height:54%;bottom:0}
 .flowers{position:absolute;bottom:0;height:40%;width:max(100%,1100px);z-index:-1}
-.cat{position:absolute;bottom:29%;width:min(94vw,60svh,585px);overflow:visible}
+.animal{position:absolute;bottom:26%;width:min(94vw,55svh,585px);overflow:visible}
 .sleeping{transform-origin:200px 256px;animation:breathe 3s ease-in-out infinite}
 .zzz{animation:drift 3s ease-in-out infinite;transform-origin:320px 60px}
 @keyframes breathe{50%{transform:scale(1.012,.975)}}
 @keyframes drift{50%{transform:translate(4px,-7px)}}
-.awake,.oops,[data-state=go] .asleep,[data-state=result] .asleep,[data-state=early] .asleep{display:none}
+[data-state=go] .animal,[data-state=result] .animal,.picker{--awake:inline;--asleep:none}
+[data-state=early] .animal{--oops:inline;--asleep:none}
+.awake{display:var(--awake,none)}
+.oops{display:var(--oops,none)}
+.asleep{display:var(--asleep,inline)}
+.animal [hidden]{display:none}
+.picker{position:absolute;top:32%;transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,22px)}
+.picker button{position:relative;display:grid;place-items:center;width:clamp(44px,8svh,76px);aspect-ratio:1;padding:0;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;background:#fff;transition:transform .15s}
+.picker button[aria-pressed=true]{background:#ffda4b;transform:scale(1.09)}
+.picker button[aria-pressed=true]::after{content:"";position:absolute;right:-5%;bottom:-3%;width:30%;height:30%;border-radius:50%;background:#192f4c}
+.picker button[aria-pressed=true]::before{content:"";position:absolute;right:3.5%;bottom:8%;width:11%;height:5%;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg);z-index:1}
+.picker svg{width:93%;overflow:visible;stroke:#192f4c;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;fill:#ffac46}
+@media(hover:hover){.picker button:hover{transform:translateY(-3px)}}
+:is([data-state=wait],[data-state=go]) .picker{display:none}
 :is([data-state=go],[data-state=result]) .awake,[data-state=early] .oops{display:inline}
 :is([data-state=go],[data-state=result],[data-state=early]) .sleeping{animation:none}
 [data-state=go] .sleeping{transform:translateY(-8px)}
-.controls{position:absolute;top:75%;text-align:center}
+.controls{position:absolute;top:76%;text-align:center}
 #play{display:flex;align-items:center;justify-content:center;gap:13px;width:clamp(245px,36svh,330px);height:clamp(58px,8.6svh,82px);border:3px solid;border-radius:99px;background:#ffda4b;box-shadow:inset 0 4px 0 #ffed90,0 5px 0 #192f4c;font-size:clamp(1.45rem,3.55svh,2rem);font-weight:1000;letter-spacing:-.025em}
 #play svg{width:.82em;fill:currentColor}
 #play:active{transform:translateY(4px);box-shadow:0 1px 0}
@@ -44,16 +57,17 @@ p{margin:1.6svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:23em;lin
 [data-state=wait] #play,[data-state=go] #play{visibility:hidden}
 [data-state=wait] #sound,[data-state=go] #sound{visibility:hidden}
 @media(max-width:640px){
- .copy{top:17%}h1{font-size:min(10.1vw,6.6svh)}p{max-width:18em;font-size:min(4.85vw,2.75svh)}
- .cat{width:min(98vw,57svh);bottom:30%}
+ .picker{top:32.5%}.copy{top:13%}h1{font-size:min(10.1vw,6.6svh)}p{max-width:17em;font-size:min(4.85vw,2.65svh)}
+ .animal{width:min(98vw,54svh);bottom:26%}
  #sound{width:44px;height:44px}.meadow{width:850px}.flowers{width:720px;height:24%}
  .sky{width:170%;left:-35%}
- .controls{top:74%}#play{width:min(74vw,300px)}
+ .controls{top:76%}#play{width:min(74vw,300px)}
 }
-@media(max-height:670px){.copy{top:16%}.cat{width:min(91vw,52svh)}p{margin-top:5px;font-size:1rem}#sound{height:40px;width:40px}.record{margin-top:15px}}
+@media(max-height:670px){.copy{top:13%}.animal{width:min(91vw,51svh)}p{margin-top:5px;font-size:1rem}#sound{height:40px;width:40px}.record{margin-top:15px}}
+@media(max-height:600px) and (orientation:portrait){.picker{top:34%}}
 @media(max-height:530px) and (orientation:landscape){
- main{min-height:320px}.copy,.controls{left:3%;width:46%}.copy{top:26%} h1{font-size:4.7vw}p{max-width:90%}
- .cat{bottom:9%;left:50%;width:min(49vw,90svh)}.controls{top:62%}#play{margin:auto;height:45px;width:80%;font-size:1.25rem}
+ main{min-height:320px}.copy,.controls{left:3%;width:46%}.copy{top:22%} h1{font-size:min(4.7vw,8svh)}p{max-width:90%}
+ .animal{bottom:9%;left:50%;width:min(49vw,90svh)}.picker{left:26%;top:56%;transform:translate(-50%,-50%)}.controls{top:69%}#play{margin:auto;height:45px;width:80%;font-size:1.25rem}
  .record{margin-top:10px}.meadow{height:48%}
 }
 @media(prefers-reduced-motion:reduce){.sleeping,.zzz{animation:none}}
@@ -89,18 +103,19 @@ p{margin:1.6svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:23em;lin
 <path stroke="#d3f28a" stroke-linecap="round" stroke-width="9" d="M185 70h40m66 84h17m71 153h48m-360 5h31m943-221h22m42 200h62m167-183h34M515 201h22M920 244h25M319 82h12"/>
 </svg>
 <div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Коснись экрана, как только кот откроет глаза</p></div>
-<svg class="cat" viewBox="0 0 430 285" aria-hidden="true">
+<svg class="animal" viewBox="0 0 430 285" aria-hidden="true">
 <ellipse cx="221" cy="256" rx="183" ry="19" fill="#6abe57"/>
 <g stroke="#192f4c" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffac46">
-<path id="tail" d="M259 234Q356 252 357 191C359 164 331 157 339 132C350 99 405 133 401 192Q397 278 264 253Z"/>
-<clipPath id="tailClip"><use href="#tail"/></clipPath>
-<g clip-path="url(#tailClip)">
-<path d="M322 116L370 100L410 163Q370 136 346 164Z" fill="#fff5db" stroke="none"/>
-<path d="M350 177Q374 167 407 177M349 206Q374 203 399 217" fill="none" stroke="#e4752f" stroke-width="10"/>
-</g><use href="#tail" fill="none"/>
-<path d="M143 234C143 139 222 94 293 129Q351 156 340 226Q336 258 289 258H143Z"/>
-<path d="M286 129Q311 143 277 168Q291 145 278 126M310 146Q329 160 299 179Q308 162 304 141" fill="#ed752b" stroke="none"/>
-<g class="sleeping">
+<defs>
+<g id="eyes">
+<g class="asleep" fill="none" stroke-width="7"><path d="M108 153Q125 173 144 153M229 153Q247 173 265 153"/></g>
+<g class="awake" fill="#192f4c">
+<ellipse cx="127" cy="151" rx="27" ry="31"/><ellipse cx="246" cy="151" rx="27" ry="31"/>
+<g fill="white" stroke="none"><circle cx="118" cy="139" r="10"/><circle cx="237" cy="139" r="10"/><circle cx="137" cy="161" r="5"/><circle cx="256" cy="161" r="5"/></g>
+</g>
+<path class="oops" fill="none" stroke-width="7" d="M111 140L142 154L111 164M262 140L231 154L262 164"/>
+</g>
+<g id="cat-head" fill="#ffac46">
 <path id="face" d="M77 128C68 102 66 44 82 37Q93 30 147 73Q182 64 222 73C238 62 277 26 290 37Q305 49 297 128C342 207 286 247 186 247C90 247 28 211 77 128Z"/>
 <clipPath id="mask"><use href="#face"/></clipPath>
 <g clip-path="url(#mask)" stroke="none">
@@ -112,25 +127,86 @@ p{margin:1.6svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:23em;lin
 <path fill="#ff9391" stroke-width="3.5" d="M91 110Q82 55 94 59Q109 64 128 84Q107 91 91 110ZM246 84Q269 62 280 59Q287 70 282 109Q266 91 246 84Z"/>
 <ellipse cx="108" cy="186" rx="18" ry="9" fill="#ff886d" stroke="none"/><ellipse cx="264" cy="186" rx="18" ry="9" fill="#ff886d" stroke="none"/>
 <g stroke-width="4"><path d="M84 178L40 169M85 191L37 199M288 178L331 169M288 191L334 199"/></g>
-<g class="asleep" fill="none" stroke-width="7"><path d="M108 153Q125 173 144 153M229 153Q247 173 265 153"/></g>
-<g class="awake" fill="#192f4c">
-<ellipse cx="127" cy="151" rx="27" ry="31"/><ellipse cx="246" cy="151" rx="27" ry="31"/>
-<g fill="white" stroke="none"><circle cx="118" cy="139" r="10"/><circle cx="237" cy="139" r="10"/><circle cx="137" cy="161" r="5"/><circle cx="256" cy="161" r="5"/></g>
-</g>
-<path class="oops" fill="none" stroke-width="7" d="M111 140L142 154L111 164M262 140L231 154L262 164"/>
+<use href="#eyes"/>
 <path fill="none" stroke-width="4.3" d="M186 182V188C186 200 166 202 164 192M186 188C186 200 206 202 208 192"/>
 <path fill="#ff8792" stroke-width="4" d="M177 177C176 171 196 171 195 177Q186 192 177 177Z"/>
 </g>
+<g id="croc-head" fill="#6fd36d">
+ <path d="M92 150Q89 131 100 113C85 35 159 14 193 62C229 12 304 42 289 111Q321 158 295 208Q268 255 148 246Q54 245 51 201Z"/>
+ <path d="M115 82Q123 56 149 59M219 63Q241 49 261 70" fill="none" stroke="#a9ef89" stroke-width="9"/>
+ <use href="#eyes" transform="translate(38 -37) scale(.84)"/>
+ <path d="M55 170C20 227 91 250 167 250Q275 253 294 194Z" fill="#fff1aa"/>
+ <path d="M106 122Q164 138 218 123C315 99 337 204 243 214Q131 228 57 202C17 185 40 95 106 122Z" fill="#89e480"/>
+ <path d="M112 216Q125 253 139 218M213 217Q226 255 238 215" fill="#fffef0" stroke-width="4.3"/>
+ <ellipse cx="88" cy="158" rx="8" ry="12" transform="rotate(-20 88 158)" fill="#192f4c" stroke="none"/>
+ <ellipse cx="152" cy="161" rx="8" ry="12" transform="rotate(18 152 161)" fill="#192f4c" stroke="none"/>
+ <g stroke="none" fill="#47b565"><circle cx="185" cy="179" r="5"/><circle cx="201" cy="168" r="6"/><circle cx="210" cy="185" r="4"/>
+ <ellipse cx="264" cy="162" rx="18" ry="10" fill="#ff9381"/></g>
+ <path d="M265 184Q259 208 234 215" fill="none" stroke-width="4"/>
+</g>
+<g id="hippo-head" fill="#aa9aee">
+ <g id="ear"><circle cx="99" cy="68" r="30"/><circle cx="99" cy="68" r="16" fill="#ffacbe" stroke-width="4"/></g>
+ <use href="#ear" x="170"/>
+ <path d="M73 151C74 83 126 55 184 55S299 86 295 162Q310 251 184 251Q57 251 73 151Z"/>
+ <path d="M145 79Q168 69 189 72" fill="none" stroke="#d4caff" stroke-width="9"/>
+ <use href="#eyes" transform="translate(32 -12) scale(.82)"/>
+ <path d="M87 187Q86 251 183 251Q276 251 279 187Z" fill="#8275d0"/>
+ <path d="M114 205V236Q114 246 125 246H137Q147 246 147 236V210M223 210V236Q223 246 234 246H246Q256 246 256 236V205" fill="#fffef1"/>
+ <path d="M185 149C125 125 62 142 62 188C62 226 119 232 184 224C249 232 306 226 306 188C306 142 243 125 185 149Z" fill="#d9bafa"/>
+ <g fill="#4a4176" stroke="none">
+  <ellipse cx="145" cy="178" rx="10" ry="15" transform="rotate(-24 145 178)"/>
+  <ellipse cx="224" cy="178" rx="10" ry="15" transform="rotate(24 224 178)"/>
+  <ellipse cx="98" cy="189" rx="19" ry="10" fill="#ff99b0"/><ellipse cx="271" cy="189" rx="19" ry="10" fill="#ff99b0"/>
+ </g>
+ <path fill="none" stroke-width="4.3" d="M168 205Q185 217 201 205"/>
+</g>
+</defs>
+<g id="cat">
+<path id="tail" d="M259 234Q356 252 357 191C359 164 331 157 339 132C350 99 405 133 401 192Q397 278 264 253Z"/>
+<clipPath id="tailClip"><use href="#tail"/></clipPath>
+<g clip-path="url(#tailClip)">
+<path d="M322 116L370 100L410 163Q370 136 346 164Z" fill="#fff5db" stroke="none"/>
+<path d="M350 177Q374 167 407 177M349 206Q374 203 399 217" fill="none" stroke="#e4752f" stroke-width="10"/>
+</g><use href="#tail" fill="none"/>
+<path d="M143 234C143 139 222 94 293 129Q351 156 340 226Q336 258 289 258H143Z"/>
+<path d="M286 129Q311 143 277 168Q291 145 278 126M310 146Q329 160 299 179Q308 162 304 141" fill="#ed752b" stroke="none"/>
+<use class="sleeping" href="#cat-head"/>
 <g fill="#fff4da">
 <path id="paw" d="M98 253C86 238 101 219 125 218C153 216 163 241 154 253Q147 261 125 260Q104 262 98 253Z"/>
 <path id="toes" stroke-width="3.5" d="M111 257Q108 251 112 246M128 259Q125 253 129 248"/>
 <use href="#paw" x="118"/><use href="#toes" x="118"/>
 </g>
+</g>
+<g hidden id="croc" fill="#67ca60">
+ <path d="M258 125L282 97Q287 92 291 98L302 126L325 108Q332 105 333 114L334 139L356 134Q362 133 361 141L353 166L368 168L377 156L389 177L400 173L401 200H273Z" fill="#369e63"/>
+ <path d="M193 222C210 99 315 76 357 179Q371 208 396 158C417 115 417 224 377 244Q352 259 294 256Q218 257 193 222Z"/>
+ <path d="M301 218Q378 261 408 177Q396 258 317 254H299Z" fill="#fff1aa" stroke="none"/>
+ <g fill="#39a960" stroke="none"><circle cx="314" cy="155" r="7"/><circle cx="331" cy="168" r="5"/><circle cx="319" cy="182" r="6"/></g>
+ <use class="sleeping" href="#croc-head"/>
+ <g fill="#84e178"><use href="#paw" x="-29"/><use href="#toes" x="-29"/><use href="#paw" x="164"/><use href="#toes" x="164"/></g>
+</g>
+<g hidden id="hippo" fill="#aa9aee">
+ <path d="M345 174Q384 181 385 151" fill="none" stroke-width="8"/>
+ <path d="M386 157Q364 126 393 119Q415 143 386 157Z" fill="#8371c7"/>
+ <path d="M175 230C166 107 289 77 346 144C393 199 366 259 320 256Q212 256 175 230Z"/>
+ <path d="M316 201C358 186 377 259 338 259H305" fill="#9985db"/>
+ <use class="sleeping" href="#hippo-head"/>
+ <g id="hippo-foot">
+  <path d="M51 249C41 194 117 189 117 245Q117 261 84 260Q52 261 51 249Z"/>
+  <path d="M61 257Q67 234 78 258Q85 232 95 258Q102 237 109 255Q90 264 61 257Z" fill="#f3d9fc" stroke-width="3"/>
+ </g>
+ <use href="#hippo-foot" x="199"/>
+</g>
 <g class="asleep"><g class="zzz" fill="none" stroke-width="6">
-<path d="M317 87l14 -4 -10 19 15 -4M335 51l20 -4 -15 26 20 -4M365 13l25 5 -31 24 27 5"/>
+<path d="M323 82l14 -4 -10 19 15 -4M335 51l20 -4 -15 26 20 -4M365 13l25 5 -31 24 27 5"/>
 </g></g>
 <path class="awake" stroke-width="8" d="M325 66L340 38M338 86L370 70M48 64L33 39M37 89L9 78"/>
 </g></svg>
+<div class="picker" role="group" aria-label="Выбери персонажа">
+ <button data-animal="cat" aria-label="Кот" aria-pressed="true"><svg aria-hidden="true" viewBox="21 -25 330 330"><use href="#cat-head"/></svg></button>
+ <button data-animal="croc" aria-label="Крокодил" aria-pressed="false"><svg aria-hidden="true" viewBox="2 -24 339 339"><use href="#croc-head"/></svg></button>
+ <button data-animal="hippo" aria-label="Бегемотик" aria-pressed="false"><svg aria-hidden="true" viewBox="20 -24 330 330"><use href="#hippo-head"/></svg></button>
+</div>
 <div class="controls">
 <button id="play"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 4Q2-1 7 2L22 11Q25 13 22 15L7 24Q2 27 2 22Z"/></svg><span>Начать</span></button>
 <div class="record"><svg width="23" height="23" viewBox="0 0 24 24" fill="#ffcf39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5H2Q2 13 8 12M18 5H22Q22 13 16 12M12 16V21M7 22H17"/><path d="M6 3H18V9Q18 16 12 16Q6 16 6 9Z"/></svg><span id="best"></span></div>
@@ -143,6 +219,29 @@ let best = 0, audio, timer, startTime;
 try { best = Number(localStorage.getItem('kototest.best')) || 0 } catch {}
 function record() { bestLabel.textContent = 'Рекорд: ' + (best ? best + ' мс' : '—') }
 record();
+const choices = [...document.querySelectorAll('.picker button')];
+let animalName;
+function reset() {
+ show('idle','Тест на реакцию',`Коснись экрана, как только ${animalName.toLowerCase()} откроет глаза`);
+}
+function selectAnimal(button) {
+ if (play.disabled) return;
+ for (const choice of choices) {
+  choice.setAttribute('aria-pressed',String(choice===button));
+  document.getElementById(choice.dataset.animal).toggleAttribute('hidden',choice!==button);
+ }
+ animalName = button.getAttribute('aria-label');
+ reset();
+}
+let saved;
+try { saved = localStorage.getItem('kototest.animal') } catch {}
+selectAnimal(choices.find(button=>button.dataset.animal===saved) || choices[0]);
+for (const button of choices) {
+ button.onclick = () => {
+  selectAnimal(button);
+  try { localStorage.setItem('kototest.animal', button.dataset.animal) } catch {}
+ };
+}
 function tone(hz, duration = .12) {
  if (sound.getAttribute('aria-pressed') !== 'true' || !window.AudioContext) return;
  try {
@@ -169,10 +268,10 @@ function show(state,title,desc) {
  play.querySelector('span').textContent = state === 'idle' ? 'Начать' : 'Ещё раз';
 }
 play.onclick = () => {
- show('wait','Тсс… Кот спит','Жди, пока он откроет глаза');
+ show('wait','Тсс… Он спит',`Жди, пока ${animalName.toLowerCase()} откроет глаза`);
  tone(350);
  timer = setTimeout(() => {
-  show('go','Жми!','Кот проснулся!');
+  show('go','Жми!',`${animalName} проснулся!`);
   startTime = performance.now();
   tone(820,.18);
  }, 1600 + Math.random()*3300);
@@ -181,7 +280,7 @@ function react() {
  const state = game.dataset.state;
  if (state === 'wait') {
   clearTimeout(timer);
-  show('early','Рано!','Кот ещё спит. Попробуй снова');
+  show('early','Рано!',`${animalName} ещё спит. Попробуй снова`);
   tone(140,.22);
  } else if (state === 'go') {
   const ms = Math.max(1,Math.round(performance.now()-startTime));
@@ -191,20 +290,20 @@ function react() {
    try { localStorage.setItem('kototest.best', String(ms)) } catch {}
    record();
   }
-  show('result',ms+' мс',improved ? 'Новый рекорд!' : 'Кот пойман!');
+  show('result',ms+' мс',improved ? 'Новый рекорд!' : `${animalName} пойман!`);
   tone(610);
  }
 }
 game.onpointerdown = e => { if(e.isPrimary && e.button===0) react() };
 document.onkeydown = e => {
- if (!['Space','Enter'].includes(e.code) || document.activeElement===sound) return;
+ if (!['Space','Enter'].includes(e.code) || document.activeElement.matches('#sound, .picker button')) return;
  e.preventDefault();
  if (!e.repeat) play.disabled ? react() : play.click();
 };
 document.addEventListener('visibilitychange', () => {
  if (document.hidden && play.disabled) {
   clearTimeout(timer);
-  show('idle','Тест на реакцию','Коснись экрана, как только кот откроет глаза');
+  reset();
  }
 });
 </script>
