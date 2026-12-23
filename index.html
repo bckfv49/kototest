@@ -35,8 +35,8 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
 .oops{display:var(--oops,none)}
 .asleep{display:var(--asleep,inline)}
 .animal [hidden]{display:none}
-.picker{position:absolute;top:32%;transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,22px)}
-.picker button{position:relative;display:grid;place-items:center;width:clamp(44px,8svh,76px);aspect-ratio:1;padding:0;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;background:#fff;transition:transform .15s}
+.picker{position:absolute;top:32%;transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,min(5vw,22px))}
+.picker button{position:relative;display:grid;place-items:center;width:clamp(44px,8svh,min(19vw,76px));aspect-ratio:1;padding:0;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;background:#fff;transition:transform .15s}
 .picker button[aria-pressed=true]{background:#ffda4b;transform:scale(1.09)}
 .picker button[aria-pressed=true]::after{content:"";position:absolute;right:-5%;bottom:-3%;width:30%;height:30%;border-radius:50%;background:#192f4c}
 .picker button[aria-pressed=true]::before{content:"";position:absolute;right:3.5%;bottom:8%;width:11%;height:5%;border:solid white;border-width:0 0 2px 2px;transform:rotate(-45deg);z-index:1}
@@ -160,6 +160,20 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
  </g>
  <path fill="none" stroke-width="4.3" d="M168 205Q185 217 201 205"/>
 </g>
+<g id="rabbit-head" fill="#fffaf4">
+ <path d="M113 131C83 105 53 37 81 24C110 9 151 72 157 114Z"/>
+ <path d="M124 119C103 92 78 46 91 44S133 84 139 111Z" fill="#ffabb9" stroke="none"/>
+ <path d="M213 111C215 65 238 0 268 10C298 20 278 97 253 130Z"/>
+ <path d="M230 110C235 72 252 25 262 30S262 81 242 118Z" fill="#ffabb9" stroke="none"/>
+ <path d="M78 171C81 127 125 96 186 96S291 127 294 171C324 217 269 251 186 251S48 217 78 171Z"/>
+ <use href="#eyes" transform="translate(24 35) scale(.87)"/>
+ <g fill="#ffb5bd" stroke="none">
+  <ellipse cx="108" cy="199" rx="18" ry="10"/><ellipse cx="264" cy="199" rx="18" ry="10"/>
+ </g>
+ <path d="M174 209V219Q174 224 179 224H193Q198 224 198 219V209M186 207V224" fill="white" stroke-width="3.5"/>
+ <path d="M165 204Q175 217 186 204Q197 217 207 204M186 204V197" fill="none" stroke-width="4.5"/>
+ <path d="M176 192C173 184 199 184 196 192Q186 206 176 192Z" fill="#ff869e" stroke-width="4"/>
+</g>
 </defs>
 <g id="cat">
 <path id="tail" d="M259 234Q356 252 357 191C359 164 331 157 339 132C350 99 405 133 401 192Q397 278 264 253Z"/>
@@ -197,6 +211,14 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
  </g>
  <use href="#hippo-foot" x="199"/>
 </g>
+<g hidden id="rabbit" fill="#fffaf4">
+ <path d="M342 188C337 165 364 150 379 163C401 157 417 183 405 199C417 218 397 242 378 235C359 252 332 231 341 210Z"/>
+ <path d="M191 219C194 138 250 100 310 124C371 149 395 255 314 255H187Z" fill="#f3e5e3"/>
+ <path d="M293 204C352 177 369 257 325 257H272"/>
+ <use class="sleeping" href="#rabbit-head"/>
+ <use href="#paw" x="-14" y="3"/><use href="#toes" x="-14" y="3"/>
+ <use href="#paw" x="132" y="3"/><use href="#toes" x="132" y="3"/>
+</g>
 <g class="asleep"><g class="zzz" fill="none" stroke-width="6">
 <path d="M323 82l14 -4 -10 19 15 -4M335 51l20 -4 -15 26 20 -4M365 13l25 5 -31 24 27 5"/>
 </g></g>
@@ -206,6 +228,7 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
  <button data-animal="cat" aria-label="Кот" aria-pressed="true"><svg aria-hidden="true" viewBox="21 -25 330 330"><use href="#cat-head"/></svg></button>
  <button data-animal="croc" aria-label="Крокодил" aria-pressed="false"><svg aria-hidden="true" viewBox="2 -24 339 339"><use href="#croc-head"/></svg></button>
  <button data-animal="hippo" aria-label="Бегемотик" aria-pressed="false"><svg aria-hidden="true" viewBox="20 -24 330 330"><use href="#hippo-head"/></svg></button>
+ <button data-animal="rabbit" aria-label="Кролик" aria-pressed="false"><svg aria-hidden="true" viewBox="17 -39 338 338"><use href="#rabbit-head"/></svg></button>
 </div>
 <div class="controls">
 <button id="play"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 4Q2-1 7 2L22 11Q25 13 22 15L7 24Q2 27 2 22Z"/></svg><span>Начать</span></button>
@@ -294,7 +317,16 @@ function react() {
   tone(610);
  }
 }
-game.onpointerdown = e => { if(e.isPrimary && e.button===0) react() };
+// A touch can generate a click on a control revealed by that same reaction.
+let reactionTap = false;
+game.onpointerdown = e => {
+ if (!e.isPrimary || e.button !== 0) return;
+ reactionTap = play.disabled;
+ if (reactionTap) react();
+};
+game.addEventListener('click', e => {
+ if (reactionTap && e.detail > 0) e.stopPropagation();
+}, true);
 document.onkeydown = e => {
  if (!['Space','Enter'].includes(e.code) || document.activeElement.matches('#sound, .picker button')) return;
  e.preventDefault();
