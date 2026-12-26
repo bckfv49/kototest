@@ -13,6 +13,13 @@
 <meta property="og:description" content="Коснись экрана, как только кот, крокодил, бегемотик или кролик откроет глаза. Обычный режим, серия из 5 раундов, ночная полянка и офлайн-режим!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bckfv49.github.io/kototest/">
+<meta property="og:site_name" content="Кототест">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://bckfv49.github.io/kototest/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Кототест: рыжий кот на солнечной полянке открыл глаза">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -55,7 +62,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none}
-body{margin:0;color:var(--ink);background:var(--body-bg);font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+body{margin:0;color:var(--ink);background:var(--body-bg);font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:var(--sky);display:flex;flex-direction:column;align-items:center;touch-action:manipulation;transition:background .35s ease}
 header{position:absolute;top:max(env(safe-area-inset-top),clamp(12px,2.8svh,30px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-size:clamp(1.3rem,2.1vw,1.85rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
@@ -399,6 +406,8 @@ const root = document.documentElement, game = document.querySelector('main'),
  modeButtons = [...document.querySelectorAll('.mode button')];
 
 const SERIES_LEN = 5;
+// Faster than ~100 ms is anticipation, not reaction (the sprint false-start rule).
+const MIN_REACTION_MS = 100;
 let best = 0, seriesBest = 0, mode = 'single', audio, timer, rafId = 0, startTime, animalName, copiedTimer;
 const recent = [];
 let series = {times: [], falseStarts: 0, active: false};
@@ -407,8 +416,12 @@ let lastSummary = null;
 function storeGet(key) { try { return localStorage.getItem(key) } catch { return null } }
 function storeSet(key, val) { try { localStorage.setItem(key, val) } catch {} }
 
-best = Number(storeGet('kototest.best')) || 0;
-seriesBest = Number(storeGet('kototest.seriesBest')) || 0;
+function validRecord(value) {
+ const n = Number(value);
+ return Number.isFinite(n) && n >= MIN_REACTION_MS ? Math.round(n) : 0;
+}
+best = validRecord(storeGet('kototest.best'));
+seriesBest = validRecord(storeGet('kototest.seriesBest'));
 if (storeGet('kototest.sound') === '0') sound.setAttribute('aria-pressed', 'false');
 if (storeGet('kototest.mode') === 'series') mode = 'series';
 
@@ -543,7 +556,8 @@ for (const button of choices) {
 }
 for (const btn of modeButtons) {
  btn.onclick = () => {
-  if (btn.dataset.mode === mode && game.dataset.state === 'idle') return;
+  // Re-tapping the active mode must not wipe a series in progress.
+  if (btn.dataset.mode === mode) return;
   selectMode(btn.dataset.mode, true);
   playSfx('ui');
  };
@@ -680,25 +694,38 @@ play.onclick = () => {
  }, 1600 + Math.random() * 3300);
 };
 
-function react() {
+// Input events carry the time the finger or key actually went down, which
+// excludes main-thread delay before the handler runs.
+function eventTime(e) {
+ const now = performance.now(), t = e && e.timeStamp;
+ return t > 0 && t <= now + 1 && now - t < 1000 ? t : now;
+}
+function falseStart(title, singleDesc, seriesLead) {
+ cancelRound();
+ if (mode === 'series' && series.active) {
+  series.falseStarts++;
+  show('early', title, `${seriesLead} Повтори раунд ${series.times.length + 1} из ${SERIES_LEN}`, false, 'Повторить раунд');
+  updateStats();
+ } else {
+  show('early', title, singleDesc);
+ }
+ playSfx('early');
+ vibe([25, 35, 25]);
+}
+function react(t = performance.now()) {
  const state = game.dataset.state;
  if (state === 'wait') {
-  cancelRound();
-  if (mode === 'series' && series.active) {
-   series.falseStarts++;
-   const roundNum = series.times.length + 1;
-   show('early', 'Рано!', `Фальстарт! Повтори раунд ${roundNum} из ${SERIES_LEN}`, false, 'Повторить раунд');
-   updateStats();
-  } else {
-   show('early', 'Рано!', `${animalName} ещё спит. Попробуй снова`);
-  }
-  playSfx('early');
-  vibe([25, 35, 25]);
+  falseStart('Рано!', `${animalName} ещё спит. Попробуй снова`, 'Фальстарт!');
   return;
  }
  if (state !== 'go') return;
 
- const ms = Math.max(1, Math.round(performance.now() - startTime));
+ const elapsed = t - startTime;
+ if (elapsed < MIN_REACTION_MS) {
+  falseStart('Слишком быстро!', 'Быстрее 100 мс не бывает — это угадывание', 'Это угадывание!');
+  return;
+ }
+ const ms = Math.round(elapsed);
  const improved = !best || ms < best;
  if (improved) {
   best = ms;
@@ -751,7 +778,7 @@ let reactionTap = false;
 game.onpointerdown = e => {
  if (!e.isPrimary || e.button !== 0) return;
  reactionTap = play.disabled;
- if (reactionTap) react();
+ if (reactionTap) react(eventTime(e));
 };
 game.onpointercancel = () => { reactionTap = false };
 game.addEventListener('click', e => {
@@ -766,7 +793,7 @@ document.onkeydown = e => {
  if (e.code === 'Space' || e.code === 'Enter') {
   if (play.disabled) {
    e.preventDefault();
-   if (!e.repeat) react();
+   if (!e.repeat) react(eventTime(e));
    return;
   }
   if (document.activeElement?.matches('.icon-btn, .picker button, .mode button')) return;

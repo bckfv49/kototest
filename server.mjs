@@ -8,6 +8,7 @@ const files = new Map([
   ['/icon.svg', 'image/svg+xml', 'public, max-age=86400'],
   ['/icon-192.png', 'image/png', 'public, max-age=86400'],
   ['/icon-512.png', 'image/png', 'public, max-age=86400'],
+  ['/og-image.png', 'image/png', 'public, max-age=86400'],
   ['/OFL.txt', 'text/plain; charset=utf-8', 'no-cache'],
 ].map(([path, type, cache]) => [path, {type, cache, data: readFileSync(new URL('./dist' + path, import.meta.url))}]));
 files.set('/', files.get('/index.html'));
