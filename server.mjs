@@ -3,6 +3,11 @@ import {readFileSync} from 'node:fs';
 const files = new Map([
   ['/index.html', 'text/html; charset=utf-8', 'no-cache'],
   ['/nunito.woff2', 'font/woff2', 'public, max-age=31536000, immutable'],
+  ['/manifest.webmanifest', 'application/manifest+json; charset=utf-8', 'no-cache'],
+  ['/sw.js', 'text/javascript; charset=utf-8', 'no-cache'],
+  ['/icon.svg', 'image/svg+xml', 'public, max-age=86400'],
+  ['/icon-192.png', 'image/png', 'public, max-age=86400'],
+  ['/icon-512.png', 'image/png', 'public, max-age=86400'],
   ['/OFL.txt', 'text/plain; charset=utf-8', 'no-cache'],
 ].map(([path, type, cache]) => [path, {type, cache, data: readFileSync(new URL('./dist' + path, import.meta.url))}]));
 files.set('/', files.get('/index.html'));
@@ -10,7 +15,7 @@ const server = createServer({requestTimeout: 10000, headersTimeout: 8000}, (req,
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
   if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, {Allow: 'GET, HEAD'}).end();
   const file = files.get(req.url.split('?')[0]);
   if (!file) return res.writeHead(404).end();
