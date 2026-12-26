@@ -4,36 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8fdaff">
+<meta name="description" content="Кототест — игра на реакцию для телефона и компьютера. Выбери кота, крокодила, бегемотика или кролика и коснись экрана, как только он откроет глаза.">
+<meta property="og:title" content="Кототест — тест на реакцию">
+<meta property="og:description" content="Коснись экрана, как только кот, крокодил, бегемотик или кролик откроет глаза. Попробуй уложиться в 250 мс!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bckfv49.github.io/kototest/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ffda4b'/%3E%3Cg fill='%23192f4c' transform='translate(20 20) rotate(-12) scale(.76) translate(-20 -20)'%3E%3Cellipse cx='6' cy='17' rx='4.3' ry='6' transform='rotate(-22 6 17)'/%3E%3Cellipse cx='15' cy='9' rx='4.5' ry='6.4'/%3E%3Cellipse cx='26' cy='9' rx='4.5' ry='6.4'/%3E%3Cellipse cx='35' cy='17' rx='4.3' ry='6' transform='rotate(22 35 17)'/%3E%3Cpath d='M7 30Q7 26 15 19Q20 14 26 19Q34 26 34 31C34 42 23 35 20 35S7 41 7 30'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
 <title>Кототест — тест на реакцию</title>
 <style>
-@font-face{font-family:Nunito;src:url(nunito.ttf);font-weight:200 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:700 1000;font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
 body{margin:0;color:#192f4c;background:#a5de6a;font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:linear-gradient(#8edaff,#c7f1ff 57%,#e0f9ff);display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
 header{position:absolute;top:max(env(safe-area-inset-top),clamp(12px,3svh,32px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-size:clamp(1.35rem,2.1vw,1.9rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
 .brand svg{height:1.26em;transform:rotate(-15deg)}
+.actions{display:flex;align-items:center;gap:10px}
 button{cursor:pointer;color:inherit;font:inherit;touch-action:manipulation}
 button:focus-visible{outline:4px solid #045dbd;outline-offset:6px}
-#sound{display:grid;place-items:center;width:49px;height:49px;background:#fff;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;transition:transform .15s}
+.icon-btn{position:relative;display:grid;place-items:center;width:49px;height:49px;padding:0;background:#fff;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;transition:transform .15s}
+.icon-btn[hidden]{display:none}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+#share[data-copied=true]::after{content:"Скопировано!";position:absolute;top:calc(100% + 8px);right:0;padding:4px 10px;border-radius:99px;background:#192f4c;color:#fff;font-size:.82rem;font-weight:800;white-space:nowrap;pointer-events:none}
 .copy{position:absolute;top:11%;text-align:center;max-width:96%}
 h1{font-size:min(7svh,8vw,5.25rem);letter-spacing:-.052em;line-height:1.1;margin:0;font-weight:1000}
+[data-record=true] h1{animation:pop .38s cubic-bezier(.22,1.5,.36,1)}
 p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-height:1.3;font-weight:750}
 .sky,.meadow{position:absolute;pointer-events:none;z-index:-1}
 .sky{inset:0;width:100%;height:100%}
 .meadow{width:max(100%,1050px);height:54%;bottom:0}
 .flowers{position:absolute;bottom:0;height:40%;width:max(100%,1100px);z-index:-1}
 .animal{position:absolute;bottom:26%;width:min(94vw,55svh,585px);overflow:visible}
-.sleeping{transform-origin:200px 256px;animation:breathe 3s ease-in-out infinite}
-.zzz{animation:drift 3s ease-in-out infinite;transform-origin:320px 60px}
+.sleeping{transform-origin:200px 256px;will-change:transform;animation:breathe 3s ease-in-out infinite}
+.zzz{will-change:transform;animation:drift 3s ease-in-out infinite;transform-origin:320px 60px}
 @keyframes breathe{50%{transform:scale(1.012,.975)}}
 @keyframes drift{50%{transform:translate(4px,-7px)}}
+@keyframes wake{0%{transform:translateY(0) scale(1)}55%{transform:translateY(-11px) scale(1.025)}100%{transform:translateY(-8px) scale(1)}}
+@keyframes shake{20%{transform:translateX(-7px) rotate(-1.4deg)}45%{transform:translateX(6px) rotate(1.4deg)}70%{transform:translateX(-4px) rotate(-.7deg)}100%{transform:none}}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 [data-state=go] .animal,[data-state=result] .animal,.picker{--awake:inline;--asleep:none}
 [data-state=early] .animal{--oops:inline;--asleep:none}
 .awake{display:var(--awake,none)}
 .oops{display:var(--oops,none)}
 .asleep{display:var(--asleep,inline)}
+.wake-halo{display:none}
+[data-state=go] .wake-halo{display:inline}
 .animal [hidden]{display:none}
 .picker{position:absolute;top:32%;transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,min(5vw,22px))}
 .picker button{position:relative;display:grid;place-items:center;width:clamp(44px,8svh,min(19vw,76px));aspect-ratio:1;padding:0;border:2.5px solid;border-radius:50%;box-shadow:0 3px 0;background:#fff;transition:transform .15s}
@@ -43,41 +61,47 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
 .picker svg{width:93%;overflow:visible;stroke:#192f4c;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;fill:#ffac46}
 @media(hover:hover){.picker button:hover{transform:translateY(-3px)}}
 :is([data-state=wait],[data-state=go]) .picker{display:none}
-:is([data-state=go],[data-state=result]) .awake,[data-state=early] .oops{display:inline}
-:is([data-state=go],[data-state=result],[data-state=early]) .sleeping{animation:none}
-[data-state=go] .sleeping{transform:translateY(-8px)}
+[data-state=result] .sleeping{animation:none}
+[data-state=go] .sleeping{animation:wake .22s cubic-bezier(.22,1.4,.36,1) forwards}
+[data-state=early] .sleeping{animation:shake .34s ease-out}
 .controls{position:absolute;top:76%;text-align:center}
-#play{display:flex;align-items:center;justify-content:center;gap:13px;width:clamp(245px,36svh,330px);height:clamp(58px,8.6svh,82px);border:3px solid;border-radius:99px;background:#ffda4b;box-shadow:inset 0 4px 0 #ffed90,0 5px 0 #192f4c;font-size:clamp(1.45rem,3.55svh,2rem);font-weight:1000;letter-spacing:-.025em}
+#play{display:flex;align-items:center;justify-content:center;gap:13px;width:clamp(245px,36svh,330px);height:clamp(58px,8.6svh,82px);margin:0 auto;border:3px solid;border-radius:99px;background:#ffda4b;box-shadow:inset 0 4px 0 #ffed90,0 5px 0 #192f4c;font-size:clamp(1.45rem,3.55svh,2rem);font-weight:1000;letter-spacing:-.025em}
 #play svg{width:.82em;fill:currentColor}
 #play:active{transform:translateY(4px);box-shadow:0 1px 0}
-#sound:active{transform:translateY(2px);box-shadow:0 1px 0}
-@media(hover:hover){#play:hover{background:#ffe366}#sound:hover{transform:scale(1.06)}}
-.record{display:flex;justify-content:center;align-items:center;gap:8px;font-size:clamp(1rem,2.3svh,1.25rem);margin-top:3svh;font-weight:900}
+@media(hover:hover){#play:hover{background:#ffe366}.icon-btn:hover{transform:scale(1.06)}}
+.record{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:clamp(.98rem,2.2svh,1.2rem);margin-top:2.8svh;font-weight:900}
+#avg[hidden]{display:none}
+#avg::before{content:"·";margin-right:8px;opacity:.45}
 :is([data-state=wait],[data-state=go]){cursor:pointer}
-[data-state=wait] #play,[data-state=go] #play{visibility:hidden}
-[data-state=wait] #sound,[data-state=go] #sound{visibility:hidden}
+:is([data-state=wait],[data-state=go]) #play,:is([data-state=wait],[data-state=go]) .actions{visibility:hidden}
 @media(max-width:640px){
  .picker{top:32.5%}.copy{top:13%}h1{font-size:min(10.1vw,6.6svh)}p{max-width:17em;font-size:min(4.85vw,2.65svh)}
  .animal{width:min(98vw,54svh);bottom:26%}
- #sound{width:44px;height:44px}.meadow{width:850px}.flowers{width:720px;height:24%}
+ .icon-btn{width:44px;height:44px}.meadow{width:850px}.flowers{width:720px;height:24%}
  .sky{width:170%;left:-35%}
  .controls{top:76%}#play{width:min(74vw,300px)}
 }
-@media(max-height:670px){.copy{top:13%}.animal{width:min(91vw,51svh)}p{margin-top:5px;font-size:1rem}#sound{height:40px;width:40px}.record{margin-top:15px}}
+@media(max-height:670px){.copy{top:13%}.animal{width:min(91vw,51svh)}p{margin-top:5px;font-size:1rem}.icon-btn{height:40px;width:40px}.record{margin-top:15px}}
 @media(max-height:600px) and (orientation:portrait){.picker{top:34%}}
 @media(max-height:530px) and (orientation:landscape){
  main{min-height:320px}.copy,.controls{left:3%;width:46%}.copy{top:22%} h1{font-size:min(4.7vw,8svh)}p{max-width:90%}
  .animal{bottom:9%;left:50%;width:min(49vw,90svh)}.picker{left:26%;top:56%;transform:translate(-50%,-50%)}.controls{top:69%}#play{margin:auto;height:45px;width:80%;font-size:1.25rem}
- .record{margin-top:10px}.meadow{height:48%}
+ .record{margin-top:8px;font-size:.88rem}.meadow{height:48%}
 }
-@media(prefers-reduced-motion:reduce){.sleeping,.zzz{animation:none}}
+@media(prefers-reduced-motion:reduce){
+ .sleeping,.zzz,[data-record=true] h1,[data-state=go] .sleeping,[data-state=early] .sleeping{animation:none}
+ [data-state=go] .sleeping{transform:translateY(-8px)}
+}
 </style>
 </head>
 <body>
 <main data-state="idle">
 <header>
 <div class="brand"><svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><ellipse cx="6" cy="17" rx="4.3" ry="6" transform="rotate(-22 6 17)"/><ellipse cx="15" cy="9" rx="4.5" ry="6.4"/><ellipse cx="26" cy="9" rx="4.5" ry="6.4"/><ellipse cx="35" cy="17" rx="4.3" ry="6" transform="rotate(22 35 17)"/><path d="M7 30Q7 26 15 19Q20 14 26 19Q34 26 34 31C34 42 23 35 20 35S7 41 7 30"/></svg>Кототест</div>
-<button id="sound" aria-label="Звук" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10H7L13 5V21L7 16H3Z" fill="currentColor"/><path class="on" d="M17 9Q21 13 17 17M20 5Q27 13 20 21"/><path class="off" d="M18 10L24 16M24 10L18 16"/></svg></button>
+<div class="actions">
+<button id="share" class="icon-btn" aria-label="Поделиться рекордом" title="Поделиться рекордом" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.7L15.3 6.3M8.7 13.3L15.3 17.7"/></svg></button>
+<button id="sound" class="icon-btn" aria-label="Звук" title="Звук (M)" aria-pressed="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10H7L13 5V21L7 16H3Z" fill="currentColor"/><path class="on" d="M17 9Q21 13 17 17M20 5Q27 13 20 21"/><path class="off" d="M18 10L24 16M24 10L18 16"/></svg></button>
+</div>
 </header>
 <svg class="sky" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
 <defs><path id="cloud" d="M0 67Q0 41 32 41C30 10 71-8 96 14C121-21 183 3 182 47Q222 39 226 70Q228 82 206 82H15Q0 82 0 67Z" fill="white"/></defs>
@@ -104,9 +128,8 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
 </svg>
 <div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Коснись экрана, как только кот откроет глаза</p></div>
 <svg class="animal" viewBox="0 0 430 285" aria-hidden="true">
-<ellipse cx="221" cy="256" rx="183" ry="19" fill="#6abe57"/>
-<g stroke="#192f4c" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffac46">
 <defs>
+<radialGradient id="wakeGlow"><stop offset="0%" stop-color="#fff5a5" stop-opacity=".85"/><stop offset="65%" stop-color="#ffe77a" stop-opacity=".32"/><stop offset="100%" stop-color="#ffe77a" stop-opacity="0"/></radialGradient>
 <g id="eyes">
 <g class="asleep" fill="none" stroke-width="7"><path d="M108 153Q125 173 144 153M229 153Q247 173 265 153"/></g>
 <g class="awake" fill="#192f4c">
@@ -175,6 +198,9 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
  <path d="M176 192C173 184 199 184 196 192Q186 206 176 192Z" fill="#ff869e" stroke-width="4"/>
 </g>
 </defs>
+<circle class="wake-halo" cx="205" cy="145" r="185" fill="url(#wakeGlow)"/>
+<ellipse cx="221" cy="256" rx="183" ry="19" fill="#6abe57"/>
+<g stroke="#192f4c" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round" fill="#ffac46">
 <g id="cat">
 <path id="tail" d="M259 234Q356 252 357 191C359 164 331 157 339 132C350 99 405 133 401 192Q397 278 264 253Z"/>
 <clipPath id="tailClip"><use href="#tail"/></clipPath>
@@ -225,96 +251,168 @@ p{margin:1svh auto 0;font-size:clamp(1.1rem,2.55svh,1.5rem);max-width:29em;line-
 <path class="awake" stroke-width="8" d="M325 66L340 38M338 86L370 70M48 64L33 39M37 89L9 78"/>
 </g></svg>
 <div class="picker" role="group" aria-label="Выбери персонажа">
- <button data-animal="cat" aria-label="Кот" aria-pressed="true"><svg aria-hidden="true" viewBox="21 -25 330 330"><use href="#cat-head"/></svg></button>
- <button data-animal="croc" aria-label="Крокодил" aria-pressed="false"><svg aria-hidden="true" viewBox="2 -24 339 339"><use href="#croc-head"/></svg></button>
- <button data-animal="hippo" aria-label="Бегемотик" aria-pressed="false"><svg aria-hidden="true" viewBox="20 -24 330 330"><use href="#hippo-head"/></svg></button>
- <button data-animal="rabbit" aria-label="Кролик" aria-pressed="false"><svg aria-hidden="true" viewBox="17 -39 338 338"><use href="#rabbit-head"/></svg></button>
+ <button data-animal="cat" aria-label="Кот" title="Кот (1)" aria-pressed="true"><svg aria-hidden="true" viewBox="21 -25 330 330"><use href="#cat-head"/></svg></button>
+ <button data-animal="croc" aria-label="Крокодил" title="Крокодил (2)" aria-pressed="false"><svg aria-hidden="true" viewBox="2 -24 339 339"><use href="#croc-head"/></svg></button>
+ <button data-animal="hippo" aria-label="Бегемотик" title="Бегемотик (3)" aria-pressed="false"><svg aria-hidden="true" viewBox="20 -24 330 330"><use href="#hippo-head"/></svg></button>
+ <button data-animal="rabbit" aria-label="Кролик" title="Кролик (4)" aria-pressed="false"><svg aria-hidden="true" viewBox="17 -39 338 338"><use href="#rabbit-head"/></svg></button>
 </div>
 <div class="controls">
 <button id="play"><svg viewBox="0 0 24 26" aria-hidden="true"><path d="M2 4Q2-1 7 2L22 11Q25 13 22 15L7 24Q2 27 2 22Z"/></svg><span>Начать</span></button>
-<div class="record"><svg width="23" height="23" viewBox="0 0 24 24" fill="#ffcf39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5H2Q2 13 8 12M18 5H22Q22 13 16 12M12 16V21M7 22H17"/><path d="M6 3H18V9Q18 16 12 16Q6 16 6 9Z"/></svg><span id="best"></span></div>
+<div class="record"><svg width="23" height="23" viewBox="0 0 24 24" fill="#ffcf39" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5H2Q2 13 8 12M18 5H22Q22 13 16 12M12 16V21M7 22H17"/><path d="M6 3H18V9Q18 16 12 16Q6 16 6 9Z"/></svg><span id="best"></span><span id="avg" hidden></span></div>
 </div>
 </main>
 <script>
 const game = document.querySelector('main'), play = document.querySelector('#play'),
- sound = document.querySelector('#sound'), bestLabel = document.querySelector('#best');
-let best = 0, audio, timer, startTime;
-try { best = Number(localStorage.getItem('kototest.best')) || 0 } catch {}
-function record() { bestLabel.textContent = 'Рекорд: ' + (best ? best + ' мс' : '—') }
-record();
-const choices = [...document.querySelectorAll('.picker button')];
-let animalName;
-function reset() {
- show('idle','Тест на реакцию',`Коснись экрана, как только ${animalName.toLowerCase()} откроет глаза`);
+ playLabel = play.querySelector('span'), sound = document.querySelector('#sound'),
+ shareBtn = document.querySelector('#share'), bestLabel = document.querySelector('#best'),
+ avgLabel = document.querySelector('#avg'), titleEl = document.querySelector('h1'),
+ descEl = document.querySelector('p'), choices = [...document.querySelectorAll('.picker button')];
+let best = 0, audio, timer, rafId = 0, startTime, animalName, copiedTimer;
+const recent = [];
+function storeGet(key) { try { return localStorage.getItem(key) } catch { return null } }
+function storeSet(key, val) { try { localStorage.setItem(key, val) } catch {} }
+best = Number(storeGet('kototest.best')) || 0;
+if (storeGet('kototest.sound') === '0') sound.setAttribute('aria-pressed', 'false');
+function updateStats() {
+ bestLabel.textContent = 'Рекорд: ' + (best ? best + ' мс' : '—');
+ shareBtn.hidden = !best;
+ if (recent.length >= 2) {
+  const mean = Math.round(recent.reduce((a, b) => a + b, 0) / recent.length);
+  avgLabel.textContent = 'Среднее: ' + mean + ' мс';
+  avgLabel.hidden = false;
+ } else {
+  avgLabel.hidden = true;
+ }
 }
-function selectAnimal(button) {
+updateStats();
+function reset() {
+ show('idle', 'Тест на реакцию', `Коснись экрана, как только ${animalName.toLowerCase()} откроет глаза`);
+}
+function selectAnimal(button, save = false) {
  if (play.disabled) return;
  for (const choice of choices) {
-  choice.setAttribute('aria-pressed',String(choice===button));
-  document.getElementById(choice.dataset.animal).toggleAttribute('hidden',choice!==button);
+  choice.setAttribute('aria-pressed', String(choice === button));
+  document.getElementById(choice.dataset.animal).toggleAttribute('hidden', choice !== button);
  }
  animalName = button.getAttribute('aria-label');
+ if (save) storeSet('kototest.animal', button.dataset.animal);
  reset();
 }
-let saved;
-try { saved = localStorage.getItem('kototest.animal') } catch {}
-selectAnimal(choices.find(button=>button.dataset.animal===saved) || choices[0]);
+const savedAnimal = storeGet('kototest.animal');
+selectAnimal(choices.find(button => button.dataset.animal === savedAnimal) || choices[0]);
 for (const button of choices) {
- button.onclick = () => {
-  selectAnimal(button);
-  try { localStorage.setItem('kototest.animal', button.dataset.animal) } catch {}
- };
+ button.onclick = () => selectAnimal(button, true);
 }
-function tone(hz, duration = .12) {
- if (sound.getAttribute('aria-pressed') !== 'true' || !window.AudioContext) return;
+function beep(from, to, duration, delay = 0, vol = .08, wave = 'sine') {
+ if (sound.getAttribute('aria-pressed') !== 'true') return;
+ const Ctx = window.AudioContext || window.webkitAudioContext;
+ if (!Ctx) return;
  try {
-  audio ??= new AudioContext();
-  if (audio.state === 'suspended') audio.resume().catch(()=>{});
-  const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
-  osc.frequency.value = hz;
-  osc.frequency.exponentialRampToValueAtTime(hz*1.35, now+duration);
-  gain.gain.setValueAtTime(.085,now);
-  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  audio ??= new Ctx();
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  const t = audio.currentTime + delay, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = wave;
+  osc.frequency.setValueAtTime(from, t);
+  if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, t + duration);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(.001, t + duration);
   osc.connect(gain).connect(audio.destination);
-  osc.start(); osc.stop(now+duration);
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+  osc.start(t);
+  osc.stop(t + duration);
  } catch {}
 }
+function playSfx(kind) {
+ if (kind === 'start') beep(420, 330, .11, 0, .06);
+ else if (kind === 'wake') beep(680, 960, .14, 0, .09, 'triangle');
+ else if (kind === 'early') beep(230, 125, .22, 0, .085, 'triangle');
+ else if (kind === 'hit') beep(520, 680, .11, 0, .08);
+ else if (kind === 'record') {
+  beep(523, 523, .1, 0, .08, 'triangle');
+  beep(659, 659, .1, .08, .08, 'triangle');
+  beep(784, 880, .16, .16, .09, 'triangle');
+ } else if (kind === 'ui') beep(520, 620, .08, 0, .06);
+}
+function vibe(pattern) {
+ if (navigator.vibrate) try { navigator.vibrate(pattern) } catch {}
+}
 sound.onclick = () => {
- sound.setAttribute('aria-pressed',String(sound.getAttribute('aria-pressed') !== 'true'));
- tone(500);
+ const enabled = sound.getAttribute('aria-pressed') !== 'true';
+ sound.setAttribute('aria-pressed', String(enabled));
+ storeSet('kototest.sound', enabled ? '1' : '0');
+ if (enabled) playSfx('ui');
 };
-function show(state,title,desc) {
+shareBtn.onclick = async () => {
+ if (!best) return;
+ const url = location.protocol.startsWith('http') ? location.href : 'https://bckfv49.github.io/kototest/';
+ const text = `Мой рекорд в Кототесте — ${best} мс! Попробуй быстрее`;
+ if (navigator.share) {
+  try { await navigator.share({title: 'Кототест', text, url}); return; }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+ }
+ if (navigator.clipboard) {
+  try {
+   await navigator.clipboard.writeText(`${text}: ${url}`);
+   shareBtn.dataset.copied = 'true';
+   clearTimeout(copiedTimer);
+   copiedTimer = setTimeout(() => delete shareBtn.dataset.copied, 1800);
+  } catch {}
+ }
+};
+function cancelRound() {
+ clearTimeout(timer);
+ cancelAnimationFrame(rafId);
+}
+function show(state, title, desc, isRecord = false) {
  game.dataset.state = state;
- document.querySelector('h1').textContent = title;
- document.querySelector('p').textContent = desc;
+ if (isRecord) game.dataset.record = 'true';
+ else delete game.dataset.record;
+ titleEl.textContent = title;
+ descEl.textContent = desc;
  play.disabled = state === 'wait' || state === 'go';
- play.querySelector('span').textContent = state === 'idle' ? 'Начать' : 'Ещё раз';
+ playLabel.textContent = state === 'idle' ? 'Начать' : 'Ещё раз';
+}
+function rating(ms) {
+ if (ms < 175) return 'Молниеносно!';
+ if (ms < 225) return 'Суперреакция!';
+ if (ms < 285) return 'Отлично!';
+ if (ms < 360) return 'Хорошо!';
+ return `${animalName} пойман!`;
 }
 play.onclick = () => {
- show('wait','Тсс… Он спит',`Жди, пока ${animalName.toLowerCase()} откроет глаза`);
- tone(350);
+ cancelRound();
+ show('wait', 'Тсс… Он спит', `Жди, пока ${animalName.toLowerCase()} откроет глаза`);
+ playSfx('start');
  timer = setTimeout(() => {
-  show('go','Жми!',`${animalName} проснулся!`);
-  startTime = performance.now();
-  tone(820,.18);
- }, 1600 + Math.random()*3300);
+  rafId = requestAnimationFrame(() => {
+   if (game.dataset.state !== 'wait') return;
+   show('go', 'Жми!', `${animalName} проснулся!`);
+   startTime = performance.now();
+   playSfx('wake');
+   vibe(14);
+  });
+ }, 1600 + Math.random() * 3300);
 };
 function react() {
  const state = game.dataset.state;
  if (state === 'wait') {
-  clearTimeout(timer);
-  show('early','Рано!',`${animalName} ещё спит. Попробуй снова`);
-  tone(140,.22);
+  cancelRound();
+  show('early', 'Рано!', `${animalName} ещё спит. Попробуй снова`);
+  playSfx('early');
+  vibe([25, 35, 25]);
  } else if (state === 'go') {
-  const ms = Math.max(1,Math.round(performance.now()-startTime));
+  const ms = Math.max(1, Math.round(performance.now() - startTime));
+  recent.push(ms);
+  if (recent.length > 5) recent.shift();
   const improved = !best || ms < best;
   if (improved) {
    best = ms;
-   try { localStorage.setItem('kototest.best', String(ms)) } catch {}
-   record();
+   storeSet('kototest.best', String(ms));
   }
-  show('result',ms+' мс',improved ? 'Новый рекорд!' : `${animalName} пойман!`);
-  tone(610);
+  updateStats();
+  show('result', ms + ' мс', improved ? 'Новый рекорд!' : rating(ms), improved);
+  playSfx(improved ? 'record' : 'hit');
+  vibe(improved ? [16, 30, 22] : 10);
  }
 }
 // A touch can generate a click on a control revealed by that same reaction.
@@ -324,17 +422,35 @@ game.onpointerdown = e => {
  reactionTap = play.disabled;
  if (reactionTap) react();
 };
+game.onpointercancel = () => { reactionTap = false };
 game.addEventListener('click', e => {
- if (reactionTap && e.detail > 0) e.stopPropagation();
+ if (reactionTap && e.detail > 0) {
+  reactionTap = false;
+  e.stopPropagation();
+ }
 }, true);
 document.onkeydown = e => {
- if (!['Space','Enter'].includes(e.code) || document.activeElement.matches('#sound, .picker button')) return;
- e.preventDefault();
- if (!e.repeat) play.disabled ? react() : play.click();
+ if (e.metaKey || e.ctrlKey || e.altKey) return;
+ if (e.code === 'Space' || e.code === 'Enter') {
+  if (play.disabled) {
+   e.preventDefault();
+   if (!e.repeat) react();
+   return;
+  }
+  if (document.activeElement?.matches('.icon-btn, .picker button')) return;
+  e.preventDefault();
+  if (!e.repeat) play.click();
+ } else if (!play.disabled && !e.repeat) {
+  if (e.code === 'KeyM') sound.click();
+  else if (e.code >= 'Digit1' && e.code <= 'Digit4') {
+   const idx = Number(e.code.slice(-1)) - 1;
+   if (choices[idx]) choices[idx].click();
+  }
+ }
 };
 document.addEventListener('visibilitychange', () => {
  if (document.hidden && play.disabled) {
-  clearTimeout(timer);
+  cancelRound();
   reset();
  }
 });
