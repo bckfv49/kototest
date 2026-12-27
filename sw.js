@@ -1,5 +1,5 @@
 // Bump CACHE whenever any precached file changes, so clients drop stale copies.
-const CACHE = 'kototest-v3';
+const CACHE = 'kototest-v4';
 const ASSETS = [
   './',
   './index.html',
