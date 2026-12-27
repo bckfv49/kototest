@@ -41,6 +41,7 @@
 :root{
   --ink:#192f4c;--body-bg:#a5de6a;
   --sky:linear-gradient(#8edaff,#c7f1ff 57%,#e0f9ff);
+  --sky-go:linear-gradient(#ffe873,#fff6be 55%,#e8fcff);
   --cloud-fill:#fff;--cloud-opacity:1;
   --hill-1:#86d5ac;--hill-2:#bae77f;--hill-3:#75c67c;--hill-4:#91d96d;--hill-5:#aee574;--hill-6:#a4df6b;
   --grass:#70c565;--flower-petal:#fff;--flower-center:#ffbf35;--meadow-dash:#d3f28a;--ground-shadow:#6abe57;
@@ -52,6 +53,7 @@
 :root[data-theme="dark"]{
   --ink:#eef4ff;--body-bg:#173c36;
   --sky:linear-gradient(#0b1330,#162554 57%,#243c73);
+  --sky-go:linear-gradient(#1e448a,#3463b5 55%,#4f84cf);
   --cloud-fill:#364d84;--cloud-opacity:.38;
   --hill-1:#152f4a;--hill-2:#1d404c;--hill-3:#112c3c;--hill-4:#1a4745;--hill-5:#205249;--hill-6:#19463e;
   --grass:#133531;--flower-petal:#d7e7ff;--flower-center:#ffd166;--meadow-dash:#2b6659;--ground-shadow:#0f312b;
@@ -63,7 +65,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none}
 body{margin:0;color:var(--ink);background:var(--body-bg);font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:var(--sky);display:flex;flex-direction:column;align-items:center;touch-action:manipulation;transition:background .35s ease}
+main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:var(--sky);display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+main[data-state=go]{background:var(--sky-go)}
 header{position:absolute;top:max(env(safe-area-inset-top),clamp(12px,2.8svh,30px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-size:clamp(1.3rem,2.1vw,1.85rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
 .brand svg{height:1.26em;transform:rotate(-15deg)}
@@ -151,7 +154,7 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 .mode{display:inline-flex;align-items:center;gap:4px;padding:3px;margin-top:clamp(8px,1.5svh,14px);border-radius:99px;border:2px solid var(--btn-border);background:var(--surface);box-shadow:0 2px 0 var(--btn-shadow)}
 .mode button{padding:5px 13px;border:none;border-radius:99px;background:transparent;color:var(--ink);font-size:clamp(.82rem,1.8svh,.95rem);font-weight:900;transition:background .15s,color .15s}
 .mode button[aria-pressed=true]{background:#ffda4b;color:#192f4c}
-:is([data-state=wait],[data-state=go]){cursor:pointer}
+:is([data-state=wait],[data-state=go]){cursor:pointer;touch-action:none}
 :is([data-state=wait],[data-state=go]) #play,:is([data-state=wait],[data-state=go]) .actions,:is([data-state=wait],[data-state=go]) .mode{visibility:hidden}
 @media(max-width:640px){
  .picker,.summary-card{top:32%}.copy{top:11.5%}h1{font-size:min(9.6vw,6.2svh)}p{max-width:19em;font-size:min(4.5vw,2.5svh)}
@@ -252,7 +255,7 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 <div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Коснись экрана, как только кот откроет глаза</p></div>
 <svg class="animal" viewBox="0 0 430 285" aria-hidden="true">
 <defs>
-<radialGradient id="wakeGlow"><stop offset="0%" stop-color="#fff5a5" stop-opacity=".85"/><stop offset="65%" stop-color="#ffe77a" stop-opacity=".32"/><stop offset="100%" stop-color="#ffe77a" stop-opacity="0"/></radialGradient>
+<radialGradient id="wakeGlow"><stop offset="0%" stop-color="#fff9b8" stop-opacity=".95"/><stop offset="62%" stop-color="#ffe77a" stop-opacity=".46"/><stop offset="100%" stop-color="#ffe77a" stop-opacity="0"/></radialGradient>
 <g id="eyes">
 <g class="asleep" fill="none" stroke-width="7"><path d="M108 153Q125 173 144 153M229 153Q247 173 265 153"/></g>
 <g class="awake" fill="#192f4c">
@@ -408,7 +411,7 @@ const root = document.documentElement, game = document.querySelector('main'),
 const SERIES_LEN = 5;
 // Faster than ~100 ms is anticipation, not reaction (the sprint false-start rule).
 const MIN_REACTION_MS = 100;
-let best = 0, seriesBest = 0, mode = 'single', audio, timer, rafId = 0, startTime, animalName, copiedTimer;
+let best = 0, seriesBest = 0, mode = 'single', audio, timer, rafId = 0, raf2Id = 0, startTime, animalName, copiedTimer;
 const recent = [];
 let series = {times: [], falseStarts: 0, active: false};
 let lastSummary = null;
@@ -633,6 +636,23 @@ shareBtn.onclick = async () => {
 function cancelRound() {
  clearTimeout(timer);
  cancelAnimationFrame(rafId);
+ cancelAnimationFrame(raf2Id);
+}
+function scheduleWake(delay, goDesc) {
+ timer = setTimeout(() => {
+  rafId = requestAnimationFrame(() => {
+   if (game.dataset.state !== 'wait') return;
+   show('go', 'Жми!', goDesc);
+   // Fallback timestamp before frame commit; refined on the next rAF once
+   // the awake frame has actually been handed to the display compositor.
+   startTime = performance.now();
+   playSfx('wake');
+   vibe(14);
+   raf2Id = requestAnimationFrame(() => {
+    if (game.dataset.state === 'go') startTime = performance.now();
+   });
+  });
+ }, delay);
 }
 
 function show(state, title, desc, isRecord = false, ctaText = null) {
@@ -669,29 +689,13 @@ play.onclick = () => {
   show('wait', `Раунд ${roundNum} из ${SERIES_LEN}`, `Тсс… Жди, пока ${animalName.toLowerCase()} откроет глаза`);
   updateStats();
   playSfx('start');
-  timer = setTimeout(() => {
-   rafId = requestAnimationFrame(() => {
-    if (game.dataset.state !== 'wait') return;
-    show('go', 'Жми!', `Раунд ${roundNum} из ${SERIES_LEN} · ${animalName} проснулся!`);
-    startTime = performance.now();
-    playSfx('wake');
-    vibe(14);
-   });
-  }, 1500 + Math.random() * 3200);
+  scheduleWake(1500 + Math.random() * 3200, `Раунд ${roundNum} из ${SERIES_LEN} · ${animalName} проснулся!`);
   return;
  }
 
  show('wait', 'Тсс… Он спит', `Жди, пока ${animalName.toLowerCase()} откроет глаза`);
  playSfx('start');
- timer = setTimeout(() => {
-  rafId = requestAnimationFrame(() => {
-   if (game.dataset.state !== 'wait') return;
-   show('go', 'Жми!', `${animalName} проснулся!`);
-   startTime = performance.now();
-   playSfx('wake');
-   vibe(14);
-  });
- }, 1600 + Math.random() * 3300);
+ scheduleWake(1600 + Math.random() * 3300, `${animalName} проснулся!`);
 };
 
 // Input events carry the time the finger or key actually went down, which

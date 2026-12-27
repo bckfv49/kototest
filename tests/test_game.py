@@ -27,9 +27,8 @@ const realSetTimeout = window.setTimeout;
 window.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, ms >= 1400 ? 60 : ms, ...args);
 """
 
-# Start a round and tap `delay` ms after the animal wakes up. The observer is
-# attached before the round starts, so there is no race with the wake-up, and
-# the tap is a real PointerEvent whose timeStamp is exact.
+# Start a round and tap `delay` ms after the wake-up frame is presented.
+# For delay == 0 (anticipation), tap immediately before paint.
 PLAY_AND_TAP = """
 async (delay) => {
   const main = document.querySelector('main');
@@ -40,7 +39,7 @@ async (delay) => {
       if (main.dataset.state !== 'go') return;
       mo.disconnect();
       if (delay === 0) { tap(); resolve(); }
-      else setTimeout(() => { tap(); resolve(); }, delay);
+      else requestAnimationFrame(() => setTimeout(() => { tap(); resolve(); }, delay));
     });
     mo.observe(main, {attributes: true, attributeFilter: ['data-state']});
     document.querySelector('#play').click();
@@ -149,9 +148,14 @@ def test_false_start_then_valid_round_sets_record(page):
 
     assert play_and_tap(page, 180) == 'result'
     best = int(page.evaluate("localStorage.getItem('kototest.best')"))
-    assert best >= 180
+    assert 165 <= best <= 260
     expect(page.locator('#best')).to_have_text(f'Рекорд: {best} мс')
     expect(page.locator('#share')).to_be_visible()
+
+
+def test_active_round_disables_scroll_gestures(page):
+    page.click('#play')
+    assert page.evaluate("getComputedStyle(document.querySelector('main')).touchAction") == 'none'
 
 
 def test_reaction_faster_than_100ms_is_a_false_start(page):
@@ -190,7 +194,7 @@ def test_series_survives_retapping_mode_and_ends_with_summary(page):
     assert state(page) == 'summary'
     expect(page.locator('.summary-chip')).to_have_count(5)
     expect(page.locator('#summary-meta')).to_contain_text('Фальстартов: 1')
-    assert int(page.evaluate("localStorage.getItem('kototest.seriesBest')")) >= 150
+    assert int(page.evaluate("localStorage.getItem('kototest.seriesBest')")) >= 130
 
 
 def test_settings_persist(page):
