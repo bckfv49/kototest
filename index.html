@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="theme-color" content="#8fdaff">
-<meta name="description" content="Кототест — игра на реакцию для телефона и компьютера. Выбери кота, крокодила, бегемотика или кролика, пройди серию из 5 раундов и играй даже офлайн.">
+<meta name="description" content="Игра на реакцию для телефона и компьютера: кот, крокодил, бегемотик и кролик. Обычный режим, серия из 5 раундов и офлайн-режим.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Кототест">
-<meta property="og:title" content="Кототест — тест на реакцию">
+<meta property="og:title" content="Кототест: тест на реакцию">
 <meta property="og:description" content="Коснись экрана, как только кот, крокодил, бегемотик или кролик откроет глаза. Обычный режим, серия из 5 раундов, ночная полянка и офлайн-режим!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bckfv49.github.io/kototest/">
@@ -24,7 +24,7 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
-<title>Кототест — тест на реакцию</title>
+<title>Кототест: тест на реакцию</title>
 <script>
 (function(){
   try {
@@ -48,6 +48,8 @@
   --btn-bg:#fff;--btn-border:#192f4c;--btn-shadow:#192f4c;--focus:#045dbd;
   --surface:rgba(255,255,255,.78);--surface-strong:rgba(255,255,255,.94);--chip-bg:rgba(255,255,255,.88);
   --zzz-stroke:#192f4c;--spark-stroke:#192f4c;
+  --top-pad:max(env(safe-area-inset-top),clamp(12px,2.8svh,30px));
+  --bottom-pad:env(safe-area-inset-bottom,0px);
   --play-shadow:#192f4c;--badge-bg:#192f4c;--badge-ink:#fff;
 }
 :root[data-theme="dark"]{
@@ -67,7 +69,7 @@ html,body{overscroll-behavior:none}
 body{margin:0;color:var(--ink);background:var(--body-bg);font:800 1rem Nunito,Arial,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 main{position:relative;isolation:isolate;overflow:hidden;height:100svh;min-height:530px;background:var(--sky);display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
 main[data-state=go]{background:var(--sky-go)}
-header{position:absolute;top:max(env(safe-area-inset-top),clamp(12px,2.8svh,30px));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
+header{position:absolute;top:var(--top-pad);left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;z-index:3}
 .brand{font-size:clamp(1.3rem,2.1vw,1.85rem);font-weight:1000;letter-spacing:-.05em;display:flex;align-items:center;gap:8px}
 .brand svg{height:1.26em;transform:rotate(-15deg)}
 .actions{display:flex;align-items:center;gap:8px}
@@ -81,7 +83,7 @@ button:focus-visible{outline:4px solid var(--focus);outline-offset:5px}
 :root[data-theme="dark"] #theme .moon{display:none}
 :root[data-theme="dark"] #theme .sun{display:inline}
 #share[data-copied=true]::after{content:"Скопировано!";position:absolute;top:calc(100% + 8px);right:0;padding:4px 10px;border-radius:99px;background:var(--badge-bg);color:var(--badge-ink);font-size:.8rem;font-weight:900;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.22)}
-.copy{position:absolute;top:10.5%;text-align:center;max-width:94%;z-index:2}
+.copy{position:absolute;top:max(10.5%,calc(var(--top-pad) + 56px));text-align:center;max-width:94%;z-index:2}
 h1{font-size:min(6.8svh,7.8vw,5rem);letter-spacing:-.05em;line-height:1.1;margin:0;font-weight:1000}
 [data-record=true] h1{animation:pop .38s cubic-bezier(.22,1.5,.36,1)}
 p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;line-height:1.28;font-weight:750}
@@ -119,7 +121,7 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 .wake-halo{display:none}
 [data-state=go] .wake-halo{display:inline}
 .animal [hidden]{display:none}
-.picker{position:absolute;top:31.5%;transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,min(5vw,22px));z-index:2}
+.picker{position:absolute;top:max(31.5%,calc(var(--top-pad) + 178px));transform:translateY(-50%);display:flex;gap:clamp(12px,2svh,min(5vw,22px));z-index:2}
 .picker button{position:relative;display:grid;place-items:center;width:clamp(44px,7.8svh,min(19vw,74px));aspect-ratio:1;padding:0;border:2.5px solid var(--btn-border);border-radius:50%;box-shadow:0 3px 0 var(--btn-shadow);background:var(--btn-bg);transition:transform .15s,background .2s}
 .picker button[aria-pressed=true]{background:#ffda4b;border-color:#192f4c;transform:scale(1.09)}
 .picker button[aria-pressed=true]::after{content:"";position:absolute;right:-5%;bottom:-3%;width:30%;height:30%;border-radius:50%;background:#192f4c}
@@ -130,12 +132,12 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 :is([data-state=result],[data-state=summary]) .sleeping{animation:none}
 [data-state=go] .sleeping{animation:wake .22s cubic-bezier(.22,1.4,.36,1) forwards}
 [data-state=early] .sleeping{animation:shake .34s ease-out}
-.summary-card{position:absolute;top:31.5%;transform:translateY(-50%);z-index:2;width:min(94vw,430px);padding:10px 12px;border-radius:20px;border:2.5px solid var(--btn-border);background:var(--surface-strong);box-shadow:0 4px 0 var(--btn-shadow);text-align:center;backdrop-filter:blur(6px)}
+.summary-card{position:absolute;top:max(31.5%,calc(var(--top-pad) + 178px));transform:translateY(-50%);z-index:2;width:min(94vw,430px);padding:10px 12px;border-radius:20px;border:2.5px solid var(--btn-border);background:var(--surface-strong);box-shadow:0 4px 0 var(--btn-shadow);text-align:center;backdrop-filter:blur(6px)}
 .summary-card[hidden]{display:none}
 .summary-meta{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;font-size:clamp(.86rem,1.9svh,1rem);font-weight:900}
 .summary-badge{display:inline-block;padding:1px 8px;border-radius:99px;background:#ffda4b;color:#192f4c}
-.summary-chips{display:flex;justify-content:center;flex-wrap:nowrap;gap:5px;margin-top:8px}
-.summary-chip{padding:3px 7px;border-radius:99px;border:2px solid var(--btn-border);background:var(--chip-bg);font-size:clamp(.72rem,1.6svh,.86rem);font-weight:900;white-space:nowrap}
+.summary-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px;font-variant-numeric:tabular-nums}
+.summary-chip{padding:3px 0;border-radius:99px;border:2px solid var(--btn-border);background:var(--chip-bg);font-size:clamp(.72rem,1.6svh,.86rem);font-weight:900;white-space:nowrap}
 .summary-chip.best{background:#ffda4b;color:#192f4c;border-color:#192f4c}
 .controls{position:absolute;top:73.5%;text-align:center;width:min(94vw,440px);z-index:2}
 #play{display:flex;align-items:center;justify-content:center;gap:12px;width:clamp(240px,35svh,330px);height:clamp(54px,8svh,76px);margin:0 auto;border:3px solid #192f4c;border-radius:99px;background:#ffda4b;color:#192f4c;box-shadow:inset 0 4px 0 #ffed90,0 5px 0 var(--play-shadow);font-size:clamp(1.32rem,3.2svh,1.88rem);font-weight:1000;letter-spacing:-.025em}
@@ -157,27 +159,29 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 :is([data-state=wait],[data-state=go]){cursor:pointer;touch-action:none}
 :is([data-state=wait],[data-state=go]) #play,:is([data-state=wait],[data-state=go]) .actions,:is([data-state=wait],[data-state=go]) .mode{visibility:hidden}
 @media(max-width:640px){
- .picker,.summary-card{top:32%}.copy{top:11.5%}h1{font-size:min(9.6vw,6.2svh)}p{max-width:19em;font-size:min(4.5vw,2.5svh)}
+ .picker{top:max(32%,calc(var(--top-pad) + 180px))}.summary-card{top:max(31%,calc(var(--top-pad) + 168px))}.copy{top:max(11.5%,calc(var(--top-pad) + 52px))}h1{font-size:min(9.6vw,6.2svh)}p{max-width:100%;text-wrap:balance;font-size:min(4.5vw,2.5svh)}
  .animal{width:min(95vw,51svh);bottom:27.5%}
  .icon-btn{width:42px;height:42px}.meadow{width:850px}.flowers{width:720px;height:24%}
  .sky{width:170%;left:-35%}
  .moon-svg{top:38%;right:auto;left:5%;width:58px}
- .controls{top:73.5%}#play{width:min(76vw,300px)}
+ #play{width:min(76vw,300px)}
 }
 @media(max-height:670px){
- .copy{top:11.5%}.animal{width:min(88vw,48svh);bottom:28%}p{margin-top:4px;font-size:.95rem}
+ .picker{top:max(32%,calc(var(--top-pad) + 172px))}.summary-card{top:max(31%,calc(var(--top-pad) + 156px))}
+ .copy{top:max(11.5%,calc(var(--top-pad) + 46px))}.animal{width:min(88vw,48svh);bottom:28%}p{margin-top:4px;font-size:.95rem}
  .icon-btn{height:38px;width:38px}.controls{top:73%}#play{height:52px;font-size:1.25rem}
  .record,.series-dots{margin-top:8px}.mode{margin-top:8px}.mode button{padding:4px 11px;font-size:.8rem}
  .summary-card{padding:8px 10px}
 }
-@media(max-height:600px) and (orientation:portrait){.picker,.summary-card{top:33%}}
+@media(max-height:600px) and (orientation:portrait){.picker{top:max(33%,calc(var(--top-pad) + 164px))}}
 @media(max-height:530px) and (orientation:landscape){
  main{min-height:320px}.copy,.controls{left:3%;width:46%}.copy{top:18%} h1{font-size:min(4.5vw,7.5svh)}p{max-width:95%;font-size:.92rem}
  .animal{bottom:8%;left:50%;width:min(48vw,86svh)}.picker,.summary-card{left:26%;top:50%;transform:translate(-50%,-50%)}
- .summary-card{width:45vw;padding:6px 8px}.summary-meta{font-size:.76rem;gap:4px 8px}.summary-chips{margin-top:5px;gap:3px}.summary-chip{padding:2px 5px;font-size:.68rem}
+ .summary-card{width:min(48vw,430px);padding:6px 8px}.summary-meta{font-size:.76rem;gap:4px 8px}.summary-chips{margin-top:5px;gap:3px}.summary-chip{padding:2px 0;font-size:.68rem}
  .moon-svg{top:14%;left:auto;right:19%;width:56px}
- .controls{top:65%}#play{margin:auto;height:42px;width:84%;font-size:1.15rem}
- .record,.series-dots{margin-top:6px;font-size:.85rem;min-height:22px}.dot{min-width:26px;height:22px;padding:0 5px;font-size:.74rem}
+ .controls{top:min(65%,calc(100% - 112px - var(--bottom-pad)))}#play{margin:auto;height:42px;width:84%;font-size:1.15rem}
+ .record{gap:4px;font-size:min(2.2vw,.85rem)}#avg::before{margin-right:4px}
+ .record,.series-dots{margin-top:6px;min-height:22px}.dot{min-width:26px;height:22px;padding:0 5px;font-size:.74rem}
  .mode{margin-top:6px;padding:2px}.mode button{padding:3px 10px;font-size:.76rem}.meadow{height:48%}
 }
 @media(prefers-reduced-motion:reduce){
@@ -252,7 +256,7 @@ p{margin:.8svh auto 0;font-size:clamp(1.02rem,2.45svh,1.45rem);max-width:30em;li
 <g class="ff f2"><use href="#fly" x="395" y="280"/></g>
 </g>
 </svg>
-<div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Коснись экрана, как только кот откроет глаза</p></div>
+<div class="copy" aria-live="polite"><h1>Тест на реакцию</h1><p>Жми, когда кот откроет глаза</p></div>
 <svg class="animal" viewBox="0 0 430 285" aria-hidden="true">
 <defs>
 <radialGradient id="wakeGlow"><stop offset="0%" stop-color="#fff9b8" stop-opacity=".95"/><stop offset="62%" stop-color="#ffe77a" stop-opacity=".46"/><stop offset="100%" stop-color="#ffe77a" stop-opacity="0"/></radialGradient>
@@ -409,9 +413,8 @@ const root = document.documentElement, game = document.querySelector('main'),
  modeButtons = [...document.querySelectorAll('.mode button')];
 
 const SERIES_LEN = 5;
-// Faster than ~100 ms is anticipation, not reaction (the sprint false-start rule).
 const MIN_REACTION_MS = 100;
-let best = 0, seriesBest = 0, mode = 'single', audio, timer, rafId = 0, raf2Id = 0, startTime, animalName, copiedTimer;
+let best = 0, seriesBest = 0, mode = 'single', audio, timer, rafId = 0, startTime, animalName, copiedTimer;
 const recent = [];
 let series = {times: [], falseStarts: 0, active: false};
 let lastSummary = null;
@@ -521,11 +524,8 @@ function renderSummaryCard(avg, fastest, falseStarts) {
 function reset() {
  series = {times: [], falseStarts: 0, active: false};
  lastSummary = null;
- if (mode === 'series') {
-  show('idle', 'Серия из 5 раундов', `Пройди 5 попыток подряд, как только ${animalName.toLowerCase()} откроет глаза`);
- } else {
-  show('idle', 'Тест на реакцию', `Коснись экрана, как только ${animalName.toLowerCase()} откроет глаза`);
- }
+ const title = mode === 'series' ? 'Серия из 5 раундов' : 'Тест на реакцию';
+ show('idle', title, `Жми, когда ${animalName.toLowerCase()} откроет глаза`);
  updateStats();
 }
 
@@ -560,7 +560,7 @@ for (const button of choices) {
 for (const btn of modeButtons) {
  btn.onclick = () => {
   // Re-tapping the active mode must not wipe a series in progress.
-  if (btn.dataset.mode === mode) return;
+  if (btn.dataset.mode === mode && game.dataset.state !== 'summary') return;
   selectMode(btn.dataset.mode, true);
   playSfx('ui');
  };
@@ -615,9 +615,9 @@ shareBtn.onclick = async () => {
   const fsText = lastSummary.falseStarts === 0 ? 'без фальстартов' : `фальстартов: ${lastSummary.falseStarts}`;
   text = `Моя серия из 5 раундов в Кототесте: среднее ${lastSummary.avg} мс, лучшая ${lastSummary.fastest} мс (${fsText})! Попробуй быстрее`;
  } else if (mode === 'series' && seriesBest) {
-  text = `Мой рекорд серии из 5 раундов в Кототесте — ${seriesBest} мс! Попробуй быстрее`;
+  text = `Мой рекорд серии из 5 раундов в Кототесте: ${seriesBest} мс! Попробуй быстрее`;
  } else {
-  text = `Мой рекорд в Кототесте — ${best} мс! Попробуй быстрее`;
+  text = `Мой рекорд в Кототесте: ${best} мс! Попробуй быстрее`;
  }
  if (navigator.share) {
   try { await navigator.share({title: 'Кототест', text, url}); return; }
@@ -636,21 +636,16 @@ shareBtn.onclick = async () => {
 function cancelRound() {
  clearTimeout(timer);
  cancelAnimationFrame(rafId);
- cancelAnimationFrame(raf2Id);
 }
 function scheduleWake(delay, goDesc) {
  timer = setTimeout(() => {
   rafId = requestAnimationFrame(() => {
    if (game.dataset.state !== 'wait') return;
    show('go', 'Жми!', goDesc);
-   // Fallback timestamp before frame commit; refined on the next rAF once
-   // the awake frame has actually been handed to the display compositor.
+   // Timestamp the cue once. Waiting for the next frame would shorten the measured interval.
    startTime = performance.now();
    playSfx('wake');
    vibe(14);
-   raf2Id = requestAnimationFrame(() => {
-    if (game.dataset.state === 'go') startTime = performance.now();
-   });
   });
  }, delay);
 }
@@ -702,7 +697,7 @@ play.onclick = () => {
 // excludes main-thread delay before the handler runs.
 function eventTime(e) {
  const now = performance.now(), t = e && e.timeStamp;
- return t > 0 && t <= now + 1 && now - t < 1000 ? t : now;
+ return t > 0 && t <= now + 1 ? t : now;
 }
 function falseStart(title, singleDesc, seriesLead) {
  cancelRound();
@@ -726,7 +721,7 @@ function react(t = performance.now()) {
 
  const elapsed = t - startTime;
  if (elapsed < MIN_REACTION_MS) {
-  falseStart('Слишком быстро!', 'Быстрее 100 мс не бывает — это угадывание', 'Это угадывание!');
+  falseStart('Слишком быстро!', `Меньше ${MIN_REACTION_MS} мс считается фальстартом`, 'Фальстарт!');
   return;
  }
  const ms = Math.round(elapsed);
