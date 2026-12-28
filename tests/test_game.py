@@ -195,6 +195,8 @@ def test_series_survives_retapping_mode_and_ends_with_summary(page):
     expect(page.locator('.summary-chip')).to_have_count(5)
     expect(page.locator('#summary-meta')).to_contain_text('Фальстартов: 1')
     assert int(page.evaluate("localStorage.getItem('kototest.seriesBest')")) >= 130
+    page.click('[data-mode=series]')
+    expect(page.locator('.picker')).to_be_visible(timeout=1000)
 
 
 def test_settings_persist(page):
@@ -211,6 +213,8 @@ def test_settings_persist(page):
 def test_works_offline_and_license_page_does_not_replace_game(browser, base_url):
     ctx = browser.new_context(viewport={'width': 390, 'height': 844})
     pg = ctx.new_page()
+    pg.goto(base_url + 'OFL.txt')
+    pg.evaluate("caches.open('another-game-v1').then(() => true)")
     pg.goto(base_url, wait_until='networkidle')
     pg.evaluate('navigator.serviceWorker.ready')
     pg.reload(wait_until='networkidle')
@@ -226,4 +230,53 @@ def test_works_offline_and_license_page_does_not_replace_game(browser, base_url)
       return [...document.fonts].some(f => f.family === 'Nunito' && f.status === 'loaded');
     }""")
     assert loaded
+    assert pg.evaluate("caches.has('another-game-v1')")
     ctx.close()
+
+
+def test_wake_clock_does_not_restart_on_next_frame(page):
+    elapsed = page.evaluate("""() => new Promise(resolve => {
+      const main = document.querySelector('main');
+      const observer = new MutationObserver(() => {
+        if (main.dataset.state !== 'go') return;
+        observer.disconnect();
+        const signal = startTime;
+        requestAnimationFrame(() => resolve(startTime - signal));
+      });
+      observer.observe(main, {attributes: true, attributeFilter: ['data-state']});
+      document.querySelector('#play').click();
+    })""")
+    assert elapsed == 0
+
+
+@pytest.mark.parametrize('width,height,top,bottom', [
+    (320, 568, 0, 0), (393, 730, 59, 34), (393, 852, 59, 34),
+    (568, 320, 0, 0), (844, 390, 0, 21),
+])
+def test_mobile_layout(page, width, height, top, bottom):
+    page.set_viewport_size({'width': width, 'height': height})
+    page.emulate_media(reduced_motion='reduce')
+    if top:
+        page.add_style_tag(content=f':root{{--top-pad:{top}px}}')
+    if bottom:
+        page.add_style_tag(content=f':root{{--bottom-pad:{bottom}px}}')
+    page.evaluate("""() => {
+        recent.push(245, 287);
+        best = 245;
+        updateStats();
+    }""")
+    mode = page.locator('.mode').bounding_box()
+    assert mode['y'] + mode['height'] <= height - bottom
+    page.click('[data-mode=series]')
+    header = page.locator('header').bounding_box()
+    copy = page.locator('.copy').bounding_box()
+    assert header['y'] + header['height'] <= copy['y']
+    assert copy['y'] + copy['height'] + 4 <= page.locator('.picker').bounding_box()['y']
+    page.evaluate("""() => {
+        series.times = [250, 327, 1256, 312, 275];
+        renderSummaryCard(484, 250, 0);
+        show('summary', '484 мс', 'Новый рекорд серии!');
+    }""")
+    assert page.locator('.summary-chips, .summary-chip').evaluate_all(
+        'els => els.length === 6 && els.every(el => el.scrollWidth <= el.clientWidth + 1)'
+    )

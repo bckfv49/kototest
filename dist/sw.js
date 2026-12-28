@@ -1,5 +1,5 @@
 // Bump CACHE whenever any precached file changes, so clients drop stale copies.
-const CACHE = 'kototest-v4';
+const CACHE = 'kototest-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -25,7 +25,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => keys.filter(k => /^kototest-v\d+$/.test(k) && k !== CACHE))
+      .then(old => Promise.all(old.map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,13 +47,11 @@ function withTimeout(promise, ms) {
 
 async function handleGamePage(event) {
   const cache = await caches.open(CACHE);
-  const network = fetch(event.request).then(res => {
-    // Only the game page may refresh the cached shell.
-    if (res.ok && res.type === 'basic') cache.put('./index.html', res.clone());
-    return res;
-  });
-  // Keep the refresh alive even if the timeout wins the race.
-  event.waitUntil(network.catch(() => {}));
+  const network = fetch(event.request);
+  // Finish refreshing the cached game even if the timeout wins.
+  event.waitUntil(network.then(res => {
+    if (res.ok && res.type === 'basic') return cache.put('./index.html', res.clone());
+  }).catch(() => {}));
   try {
     return await withTimeout(network, NAV_TIMEOUT_MS);
   } catch {
@@ -63,12 +62,12 @@ async function handleGamePage(event) {
 }
 
 async function handleAsset(request) {
-  const cached = await caches.match(request);
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
   if (cached) return cached;
   const res = await fetch(request);
   if (res.ok && res.type === 'basic') {
-    const cache = await caches.open(CACHE);
-    cache.put(request, res.clone());
+    await cache.put(request, res.clone()).catch(() => {});
   }
   return res;
 }
@@ -77,7 +76,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(scopePath)) return;
   if (req.mode === 'navigate' && isGamePage(url)) {
     event.respondWith(handleGamePage(event));
     return;
